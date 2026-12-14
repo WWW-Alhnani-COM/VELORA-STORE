@@ -7,6 +7,7 @@ namespace SportStore.Infrastructure.Persistence.Migrations;
 public sealed class VeloraPerfumeCatalog:Migration{
  protected override void Up(MigrationBuilder migrationBuilder){
   migrationBuilder.Sql("""
+   UPDATE "store_settings" SET "StoreName"='VELORA',"StoreNameAr"='دار فيلورا للعطور',"UpdatedAt"=NOW() WHERE "Id"=1;
    UPDATE "categories" SET "Name"='For Her',"NameAr"='عطور نسائية',"Slug"='for-her',"Description"='Elegant fragrances for her.',"DescriptionAr"='عطور أنيقة للمرأة.',"SortOrder"=1 WHERE "Id"='10000000-0000-0000-0000-000000000001';
    UPDATE "categories" SET "Name"='For Him',"NameAr"='عطور رجالية',"Slug"='for-him',"Description"='Distinctive fragrances for him.',"DescriptionAr"='عطور مميزة للرجل.',"SortOrder"=2 WHERE "Id"='10000000-0000-0000-0000-000000000002';
    UPDATE "categories" SET "Name"='Unisex',"NameAr"='عطور للجنسين',"Slug"='unisex',"Description"='Balanced compositions for everyone.',"DescriptionAr"='تركيبات متوازنة تناسب الجميع.',"SortOrder"=3 WHERE "Id"='10000000-0000-0000-0000-000000000003';
