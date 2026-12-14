@@ -18,9 +18,11 @@ A premium, bilingual fragrance-commerce experience built for discovering distinc
 ## Product experience
 - Responsive storefront, catalog search, product details, favorites, cart and account flows.
 - Product and category content remains API-driven.
+- The initial migration supplies 20 illustrative VELORA fragrance records with example USD prices and zero stock; verify product details, prices, images and inventory in the admin workspace before opening sales.
 - Payment provider integration remains configurable and is not changed by this visual rebrand.
 - Set `NEXT_PUBLIC_API_BASE_URL` to the VELORA API deployment URL before deploying the frontend. Do not point it to the Sport Store API.
 - Hosting target: Render.
+- Encrypted PostgreSQL backup workflow: see [Database backup and restore](docs/DATABASE_BACKUPS.md).
 
 ## Local development
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). The .NET SDK 10 and Node.js 22+ are required.
