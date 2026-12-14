@@ -1,19 +1,12 @@
-import type { Metadata } from "next";
-import { LanguageProvider } from "../components/language-provider";
+import type {Metadata} from "next";
+import {LanguageProvider} from "../components/language-provider";
+import {StorefrontFooter} from "../components/storefront-footer";
 import "./globals.css";
-import { StorefrontFooter } from "../components/storefront-footer";
-
-export const metadata: Metadata = {
-  title: "SPORT STORE — Move Beyond Limits",
-  description: "Discover sports footwear, training equipment and essentials for every discipline. Built for movement, wherever you are.",
+export const metadata:Metadata={
+ title:{default:"VELORA — Perfume House",template:"%s | VELORA"},
+ description:"Discover a considered collection of fine fragrances at VELORA. Explore distinctive scents, timeless signatures and gifts in Arabic and English.",
+ applicationName:"VELORA",keywords:["VELORA","perfume","fragrance","عطور","عطور فاخرة"]
 };
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
-      <body>
-        <LanguageProvider>{children}<StorefrontFooter /></LanguageProvider>
-      </body>
-    </html>
-  );
+export default function RootLayout({children}:{children:React.ReactNode}){
+ return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<StorefrontFooter/></LanguageProvider></body></html>;
 }
