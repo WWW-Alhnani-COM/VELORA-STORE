@@ -1,4 +1,4 @@
-const ADMIN_SESSION_KEY = "sport-store-admin-key";
+const ADMIN_SESSION_KEY = "velora-admin-session";
 
 export function getAdminSession(): string | null {
   if (typeof window === "undefined") return null;

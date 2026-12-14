@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import { useLanguage } from "../../../components/language-provider";
 import { Bell, Send, RefreshCw } from "lucide-react";
 
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://sport-store-api.onrender.com").replace(/\/$/, "");
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 type Notice = { id: string; customerEmail?: string | null; title: string; titleAr?: string | null; message: string; messageAr?: string | null; type: string; isRead: boolean; createdAt: string };
 
 export default function AdminNotificationsPage() {
@@ -44,9 +44,9 @@ export default function AdminNotificationsPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Send failed"); }
     finally { setBusy(false); }
   }
-  return <main className="min-h-screen bg-[#f5f5f2] px-5 py-8 sm:px-8">
+  return <main className="min-h-screen bg-[#f1ece3] px-5 py-8 sm:px-8">
     <div className="mx-auto max-w-6xl">
-      <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#719b3f]">SPORT STORE / NOTIFICATIONS</p><h1 className="mt-3 text-3xl font-black">{ar ? "مركز الإشعارات" : "Notification center"}</h1><p className="mt-2 text-sm text-black/50">{ar ? "إرسال إشعارات محفوظة في قاعدة البيانات إلى حسابات العملاء." : "Send notifications persisted in PostgreSQL to customer accounts."}</p></div><button onClick={() => void load()} className="flex h-10 items-center gap-2 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold"><RefreshCw size={15}/>{ar ? "تحديث" : "Refresh"}</button></div>
+      <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7843]">VELORA / NOTIFICATIONS</p><h1 className="mt-3 text-3xl font-black">{ar ? "مركز الإشعارات" : "Notification center"}</h1><p className="mt-2 text-sm text-black/50">{ar ? "إرسال إشعارات محفوظة في قاعدة البيانات إلى حسابات العملاء." : "Send notifications persisted in PostgreSQL to customer accounts."}</p></div><button onClick={() => void load()} className="flex h-10 items-center gap-2 rounded-xl border border-black/10 bg-white px-3 text-xs font-bold"><RefreshCw size={15}/>{ar ? "تحديث" : "Refresh"}</button></div>
       <form onSubmit={send} className="mt-7 grid gap-4 rounded-3xl border border-black/10 bg-white p-5 sm:grid-cols-2 sm:p-7">
         <h2 className="sm:col-span-2 text-lg font-black">{ar ? "إرسال إشعار لجميع العملاء" : "Broadcast to all customers"}</h2>
         <label className="text-xs font-bold">{ar ? "العنوان بالإنجليزية" : "Title (English)"}<input required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal"/></label>
@@ -55,10 +55,10 @@ export default function AdminNotificationsPage() {
         <label className="text-xs font-bold">{ar ? "الرسالة بالعربية" : "Message (Arabic)"}<textarea maxLength={2000} rows={4} value={messageAr} onChange={e => setMessageAr(e.target.value)} className="mt-2 w-full rounded-xl border border-black/10 p-3 text-sm font-normal"/></label>
         <button disabled={busy || !title.trim() || !message.trim()} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#101010] text-xs font-black text-white disabled:opacity-40 sm:col-span-2"><Send size={15}/>{ar ? "إرسال وحفظ الإشعار" : "Send and save notification"}</button>
       </form>
-      {notice && <p role="status" className="mt-4 rounded-xl bg-[#b7f36b]/30 p-3 text-sm font-bold">{notice}</p>}
+      {notice && <p role="status" className="mt-4 rounded-xl bg-[#c5a46d]/30 p-3 text-sm font-bold">{notice}</p>}
       {error && <p role="alert" className="mt-4 rounded-xl bg-white p-3 text-sm text-red-600">{error}</p>}
       <section className="mt-7 rounded-3xl border border-black/10 bg-white p-5 sm:p-7"><div className="flex items-center gap-2"><Bell size={18}/><h2 className="font-black">{ar ? "سجل الإشعارات" : "Notification history"}</h2><span className="ms-auto text-xs text-black/45">{rows.length}</span></div>
-        <div className="mt-4 divide-y divide-black/5">{rows.map(row => <article key={row.id} className="py-4"><div className="flex flex-wrap items-center gap-2"><b className="text-sm">{ar ? row.titleAr || row.title : row.title}</b><span className="rounded-full bg-[#b7f36b]/30 px-2 py-1 text-[10px] font-bold">{row.type}</span><span className="ms-auto text-[10px] text-black/40">{new Date(row.createdAt).toLocaleString(ar ? "ar" : "en")}</span></div><p className="mt-2 text-sm leading-6 text-black/60">{ar ? row.messageAr || row.message : row.message}</p><p className="mt-1 text-[10px] text-black/35">{row.customerEmail || (ar ? "إشعار عام" : "General notification")} · {row.isRead ? (ar ? "مقروء" : "Read") : (ar ? "غير مقروء" : "Unread")}</p></article>)}
+        <div className="mt-4 divide-y divide-black/5">{rows.map(row => <article key={row.id} className="py-4"><div className="flex flex-wrap items-center gap-2"><b className="text-sm">{ar ? row.titleAr || row.title : row.title}</b><span className="rounded-full bg-[#c5a46d]/30 px-2 py-1 text-[10px] font-bold">{row.type}</span><span className="ms-auto text-[10px] text-black/40">{new Date(row.createdAt).toLocaleString(ar ? "ar" : "en")}</span></div><p className="mt-2 text-sm leading-6 text-black/60">{ar ? row.messageAr || row.message : row.message}</p><p className="mt-1 text-[10px] text-black/35">{row.customerEmail || (ar ? "إشعار عام" : "General notification")} · {row.isRead ? (ar ? "مقروء" : "Read") : (ar ? "غير مقروء" : "Unread")}</p></article>)}
         {rows.length === 0 && <p className="py-10 text-center text-sm text-black/40">{ar ? "لا توجد إشعارات محفوظة بعد." : "No notifications saved yet."}</p>}</div>
       </section>
     </div>

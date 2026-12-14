@@ -15,7 +15,7 @@ builder.Services.AddCors(options => options.AddPolicy("Storefront", policy =>
 {
     policy.WithOrigins(allowedOrigins is { Length: > 0 }
             ? allowedOrigins
-            : new[] { "https://sport-store-web.onrender.com", "http://localhost:3000" })
+            : new[] { "http://localhost:3000" })
         .AllowAnyHeader()
         .AllowAnyMethod();
 }));
@@ -33,7 +33,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         await db.Database.MigrateAsync();
 }
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "sport-store-api" }))
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "velora-api" }))
    .WithName("Health");
 
 var v1 = app.MapGroup("/api/v1");
@@ -67,8 +67,8 @@ v1.MapGet("/storefront/config", async (SportStoreDbContext db, CancellationToken
         market = "global",
         supportedCurrencies = new[] { "USD", "EUR", "GBP", "SAR", "AED" },
         defaultCurrency = settings?.DefaultCurrency ?? "USD",
-        storeName = settings?.StoreName ?? "SPORT STORE",
-        storeNameAr = settings?.StoreNameAr ?? "سبورت ستور",
+        storeName = settings?.StoreName ?? "VELORA",
+        storeNameAr = settings?.StoreNameAr ?? "دار فيلورا للعطور",
         logoUrl = settings?.LogoUrl,
         heroImageUrl = settings?.HeroImageUrl,
         supportEmail = settings?.SupportEmail,

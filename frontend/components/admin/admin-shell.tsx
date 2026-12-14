@@ -52,20 +52,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   if (pathname === "/admin/login") return <>{children}</>;
-  if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#f4f4f1]"><div className="text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/15 border-t-[#719b3f]"/><p className="mt-4 text-xs font-semibold text-black/50">{ar ? "جارٍ التحقق من صلاحية الدخول..." : "Checking admin access..."}</p></div></div>;
+  if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#f4f4f1]"><div className="text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-black/15 border-t-[#9b7843]"/><p className="mt-4 text-xs font-semibold text-black/50">{ar ? "جارٍ التحقق من صلاحية الدخول..." : "Checking admin access..."}</p></div></div>;
 
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/admin/dashboard" className="flex h-[82px] items-center gap-3 border-b border-white/10 px-6">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#b7f36b] text-[#101010]"><Dumbbell size={21}/></span>
-        <span className="min-w-0"><b className="block text-[17px] font-black tracking-[-.06em] text-white">SPORT STORE</b><span className="mt-1 block text-[9px] font-bold uppercase tracking-[.2em] text-white/40">ADMIN WORKSPACE</span></span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c5a46d] text-[#101010]"><Dumbbell size={21}/></span>
+        <span className="min-w-0"><b className="block text-[17px] font-black tracking-[-.06em] text-white">VELORA</b><span className="mt-1 block text-[9px] font-bold uppercase tracking-[.2em] text-white/40">ADMIN WORKSPACE</span></span>
       </Link>
       <div className="px-5 pb-2 pt-7 text-[9px] font-black uppercase tracking-[.2em] text-white/35">{ar ? "إدارة المتجر" : "Store management"}</div>
       <nav className="flex-1 space-y-1 px-3">
         {links.map(item => {
           const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
-          return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[12px] font-semibold transition ${active ? "bg-[#b7f36b] !text-[#101010] shadow-sm [&_span]:!text-[#101010] [&_svg]:!text-[#101010]" : "!text-[#b7f36b] hover:bg-white/10 hover:!text-[#d2ff9c] [&_span]:!text-[#b7f36b] [&_svg]:!text-[#b7f36b] hover:[&_span]:!text-[#d2ff9c] hover:[&_svg]:!text-[#d2ff9c]"}`}>
+          return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[12px] font-semibold transition ${active ? "bg-[#c5a46d] !text-[#101010] shadow-sm [&_span]:!text-[#101010] [&_svg]:!text-[#101010]" : "!text-[#c5a46d] hover:bg-white/10 hover:!text-[#d2ff9c] [&_span]:!text-[#c5a46d] [&_svg]:!text-[#c5a46d] hover:[&_span]:!text-[#d2ff9c] hover:[&_svg]:!text-[#d2ff9c]"}`}>
             <Icon size={17}/><span>{ar ? item.ar : item.en}</span>{active && <span className="ms-auto h-1.5 w-1.5 rounded-full bg-[#101010]"/>}
           </Link>;
         })}
@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-black/[.07] bg-white/90 px-4 backdrop-blur-xl sm:px-7">
         <div className="flex items-center gap-3">
           <button onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 lg:hidden" aria-label={ar ? "فتح القائمة" : "Open menu"}><Menu size={18}/></button>
-          <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#719b3f]">SPORT STORE / ADMIN</p><p className="mt-1 text-[12px] font-bold text-black/65">{ar ? "لوحة إدارة المتجر" : "Store administration"}</p></div>
+          <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#9b7843]">VELORA / ADMIN</p><p className="mt-1 text-[12px] font-bold text-black/65">{ar ? "لوحة إدارة المتجر" : "Store administration"}</p></div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={toggleLanguage} className="inline-flex h-10 items-center gap-2 rounded-xl border border-black/10 px-3 text-[11px] font-bold hover:bg-black/[.03]"><Languages size={15}/>{ar ? "English" : "العربية"}</button>
