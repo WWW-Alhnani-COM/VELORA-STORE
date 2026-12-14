@@ -5,7 +5,7 @@ import {ArrowUpRight,RefreshCw} from "lucide-react";
 import {StorefrontHeader} from "../../components/storefront-header";
 import {useLanguage} from "../../components/language-provider";
 type Category={id:string;name:string;nameAr?:string|null;slug:string;description?:string|null;descriptionAr?:string|null;imageUrl?:string|null;};
-const API=(process.env.NEXT_PUBLIC_API_BASE_URL||"https://").replace(/\/$/,"");
+const API=(process.env.NEXT_PUBLIC_API_BASE_URL||"").replace(/\/$/,"");
 export default function CategoriesPage(){const{language}=useLanguage();const ar=language==="ar";const[items,setItems]=useState<Category[]>([]);const[loading,setLoading]=useState(true);const[error,setError]=useState(false);
 async function load(signal?:AbortSignal){setLoading(true);setError(false);try{const r=await fetch(API+"/api/v1/categories",{signal,headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw new Error("Categories request failed");setItems(await r.json())}catch(e){if(e instanceof Error&&e.name==="AbortError")return;setError(true);setItems([])}finally{if(!signal?.aborted)setLoading(false)}}
 useEffect(()=>{const controller=new AbortController();load(controller.signal);return()=>controller.abort()},[]);
