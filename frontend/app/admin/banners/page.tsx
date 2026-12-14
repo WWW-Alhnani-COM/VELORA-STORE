@@ -6,7 +6,7 @@ import { StorefrontHeader } from "../../../components/storefront-header";
 import { useLanguage } from "../../../components/language-provider";
 import { ImageUploader } from "../../../components/admin/image-uploader";
 
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://sport-store-api.onrender.com").replace(/\/$/, "");
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 type Banner = { id: string; title: string; titleAr?: string | null; subtitle?: string | null; subtitleAr?: string | null; imageUrl?: string | null; mobileImageUrl?: string | null; linkUrl?: string | null; sortOrder: number; isActive: boolean; startsAt?: string | null; endsAt?: string | null };
 type Draft = Omit<Banner, "id">;
 const empty: Draft = { title: "", titleAr: "", subtitle: "", subtitleAr: "", imageUrl: "", mobileImageUrl: "", linkUrl: "", sortOrder: 0, isActive: true, startsAt: null, endsAt: null };
@@ -41,8 +41,8 @@ export default function AdminBannersPage() {
   }
   const field = (label: string, value: string | number, change: (v: string) => void, type = "text") => <label className="block text-xs font-bold">{label}<input type={type} value={value} onChange={e => change(e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm" /></label>;
 
-  return <main className="min-h-screen bg-[#f5f5f2]"><StorefrontHeader /><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-    <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#719b3f]">SPORT STORE / BANNERS</p><h1 className="mt-3 text-4xl font-black">{ar ? "إدارة البنرات" : "Banner management"}</h1>
+  return <main className="min-h-screen bg-[#f1ece3]"><StorefrontHeader /><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7843]">VELORA / BANNERS</p><h1 className="mt-3 text-4xl font-black">{ar ? "إدارة البنرات" : "Banner management"}</h1>
     {!ready && !getAdminSession() && <section className="mt-7 max-w-lg rounded-2xl border border-black/10 bg-white p-6"><p className="text-sm text-black/55">{ar ? "أدخل مفتاح الإدارة." : "Enter the admin API key."}</p><input type="password" value={key} onChange={e => setKey(e.target.value)} placeholder="Admin API key" className="mt-4 h-11 w-full rounded-xl border px-3 text-sm" /><button onClick={() => load()} disabled={!key || busy} className="mt-3 h-11 rounded-xl bg-black px-5 text-xs font-bold text-white">{ar ? "دخول" : "Sign in"}</button></section>}
     {ready && <div className="mt-7 grid gap-6 lg:grid-cols-[420px_1fr]">
       <section className="h-fit rounded-2xl border border-black/10 bg-white p-6"><h2 className="font-black">{editing ? (ar ? "تعديل البنر" : "Edit banner") : (ar ? "إضافة بنر" : "Add banner")}</h2><div className="mt-4 grid gap-3">
