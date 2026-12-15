@@ -3,6 +3,7 @@ namespace SportStore.Domain.Operations;
 public sealed class SupportMessage
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid? CustomerId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
     public string? Phone { get; private set; }
@@ -15,8 +16,9 @@ public sealed class SupportMessage
 
     private SupportMessage() { }
 
-    public SupportMessage(string name, string email, string? phone, string? orderNumber, string subject, string message)
+    public SupportMessage(string name, string email, string? phone, string? orderNumber, string subject, string message, Guid? customerId = null)
     {
+        CustomerId = customerId;
         Name = name.Trim();
         Email = email.Trim();
         Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
