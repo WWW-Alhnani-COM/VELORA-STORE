@@ -58,7 +58,7 @@ export function StorefrontHeader(){
   {href:"/#story",label:ar?"حكاية VELORA":"Our story"}
  ];
  const iconLink="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#211d17]/15 text-[#30291f] transition hover:border-[#c5a46d]";
- return <header className="sticky top-0 z-50 border-b border-[#211d17]/10 bg-[#fbf9f5]/95 backdrop-blur-xl">
+ return <header className="sticky top-0 z-50 border-b border-[#211d17]/10 bg-[#fbf9f5]/95 backdrop-blur-xl xl:static">
   <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between gap-3 px-5 sm:px-8 lg:px-12">
    <Link href="/" aria-label="VELORA home" className="group inline-flex shrink-0 items-center gap-3">{store?.logoUrl?<img src={store.logoUrl} alt="VELORA" className="max-h-10 max-w-[140px] object-contain"/>:<span className="velora-wordmark text-[20px] font-semibold">VELORA</span>}<span className="hidden h-7 w-px bg-[#c5a46d]/60 sm:block"/><span className="hidden text-[9px] uppercase tracking-[.2em] text-[#8a8175] sm:block">{ar?"دار العطور":"PERFUME HOUSE"}</span></Link>
    <nav aria-label={ar?"التنقل الرئيسي":"Main navigation"} className="hidden items-center gap-5 xl:gap-7 lg:flex">{desktopLinks.map(l=><Link key={l.href} href={l.href} className="whitespace-nowrap text-[12px] font-medium text-[#655d52] hover:text-[#9b7843]">{l.label}</Link>)}</nav>
