@@ -36,7 +36,6 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
             entity.Property(x => x.Action).HasMaxLength(80).IsRequired();
             entity.Property(x => x.HttpMethod).HasMaxLength(12).IsRequired();
             entity.Property(x => x.Path).HasMaxLength(500).IsRequired();
-            entity.Property(x => x.IpAddress).HasMaxLength(64);
             entity.Property(x => x.UserAgent).HasMaxLength(500);
             entity.HasIndex(x => x.CreatedAt);
             entity.HasIndex(x => new { x.ActorEmail, x.CreatedAt });
