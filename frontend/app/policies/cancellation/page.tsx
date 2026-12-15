@@ -1,0 +1,1 @@
+import { StoreInfoPage } from "../../../components/store-info-page";\nexport default function Page(){return <StoreInfoPage page="cancellation"/>;}\n
