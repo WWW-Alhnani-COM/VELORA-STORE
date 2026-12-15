@@ -189,7 +189,7 @@ v1.MapGet("/products/{slug}", async (string slug, SportStoreDbContext db, Cancel
     return product is null ? Results.NotFound() : Results.Ok(product);
 }).WithName("GetProductBySlug");
 
-v1.MapPost("/support/messages", async (SupportMessageRequest request, SportStoreDbContext db, HttpContext http, CancellationToken ct) =>
+v1.MapPost("/support/messages", async (SupportMessageRequest request, SportStoreDbContext db, CancellationToken ct) =>
 {
     var name = request.Name?.Trim() ?? "";
     var email = request.Email?.Trim() ?? "";
@@ -200,8 +200,7 @@ v1.MapPost("/support/messages", async (SupportMessageRequest request, SportStore
         subject.Length is < 3 or > 160 || message.Length is < 10 or > 5000 ||
         request.Phone?.Length > 40 || request.OrderNumber?.Length > 40)
         return Results.BadRequest(new { message = "Please provide valid contact details and a message." });
-    var ticket = new SportStore.Domain.Operations.SupportMessage(name, email, request.Phone, request.OrderNumber, subject, message,
-        http.Connection.RemoteIpAddress?.ToString());
+    var ticket = new SportStore.Domain.Operations.SupportMessage(name, email, request.Phone, request.OrderNumber, subject, message);
     db.SupportMessages.Add(ticket);
     await db.SaveChangesAsync(ct);
     return Results.Created("/api/v1/support/messages", new { ticket.Id, ticket.CreatedAt });
@@ -784,7 +783,9 @@ static Dictionary<string, string[]>? ValidateProduct(ProductWriteRequest request
     return errors.Count == 0 ? null : errors;
 }
 
-public sealed record AdminLoginRequest(string Email, string Password);\npublic sealed record SupportMessageRequest(string Name, string Email, string? Phone, string? OrderNumber, string Subject, string Message);\npublic sealed record SupportMessageStatusRequest(string Status);
+public sealed record AdminLoginRequest(string Email, string Password);
+public sealed record SupportMessageRequest(string Name, string Email, string? Phone, string? OrderNumber, string Subject, string Message);
+public sealed record SupportMessageStatusRequest(string Status);
 public sealed record AdminNotificationRequest(string Title, string? TitleAr, string Message, string? MessageAr, string? Type = "Info");
 
 public sealed record ProductWriteRequest(
