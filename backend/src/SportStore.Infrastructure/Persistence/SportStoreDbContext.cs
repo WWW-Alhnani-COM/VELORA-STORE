@@ -24,7 +24,8 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
     public DbSet<StoreBanner> StoreBanners => Set<StoreBanner>();
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
     public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
-    public DbSet<StoreNotification> StoreNotifications => Set<StoreNotification>();\n    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
+    public DbSet<StoreNotification> StoreNotifications => Set<StoreNotification>();
+    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,11 +37,26 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
             entity.Property(x => x.Action).HasMaxLength(80).IsRequired();
             entity.Property(x => x.HttpMethod).HasMaxLength(12).IsRequired();
             entity.Property(x => x.Path).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.IpAddress).HasMaxLength(64);
             entity.Property(x => x.UserAgent).HasMaxLength(500);
             entity.HasIndex(x => x.CreatedAt);
             entity.HasIndex(x => new { x.ActorEmail, x.CreatedAt });
         });
-        modelBuilder.Entity<SupportMessage>(entity =>\n        {\n            entity.ToTable("support_messages");\n            entity.HasKey(x => x.Id);\n            entity.Property(x => x.Name).HasMaxLength(180).IsRequired();\n            entity.Property(x => x.Email).HasMaxLength(254).IsRequired();\n            entity.Property(x => x.Phone).HasMaxLength(40);\n            entity.Property(x => x.OrderNumber).HasMaxLength(40);\n            entity.Property(x => x.Subject).HasMaxLength(160).IsRequired();\n            entity.Property(x => x.Message).HasMaxLength(5000).IsRequired();\n            entity.Property(x => x.Status).HasMaxLength(20).IsRequired();\n            entity.Property(x => x.IpAddress).HasMaxLength(64);\n            entity.HasIndex(x => new { x.Status, x.CreatedAt });\n            entity.HasIndex(x => x.Email);\n        });\n        modelBuilder.Entity<StoreNotification>(entity =>
+        modelBuilder.Entity<SupportMessage>(entity =>
+        {
+            entity.ToTable("support_messages");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(180).IsRequired();
+            entity.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.Phone).HasMaxLength(40);
+            entity.Property(x => x.OrderNumber).HasMaxLength(40);
+            entity.Property(x => x.Subject).HasMaxLength(160).IsRequired();
+            entity.Property(x => x.Message).HasMaxLength(5000).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            entity.HasIndex(x => new { x.Status, x.CreatedAt });
+            entity.HasIndex(x => x.Email);
+        });
+        modelBuilder.Entity<StoreNotification>(entity =>
         {
             entity.ToTable("store_notifications");
             entity.HasKey(x => x.Id);
