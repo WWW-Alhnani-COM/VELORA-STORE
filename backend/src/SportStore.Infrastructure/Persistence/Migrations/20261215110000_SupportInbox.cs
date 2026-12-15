@@ -22,7 +22,6 @@ public sealed class SupportInbox : Migration
                 Subject = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
                 Message = table.Column<string>(type: "character varying(5000)", maxLength: 5000, nullable: false),
                 Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                IpAddress = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
