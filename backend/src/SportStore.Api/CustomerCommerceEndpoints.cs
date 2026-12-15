@@ -206,7 +206,10 @@ public static class CustomerCommerceEndpoints
                         nameAr = product.NameAr,
                         imageUrl = product.ImageUrl,
                         sku = variant?.Sku ?? product.Sku,
-                        price = variant?.Price ?? product.BasePrice,
+                        basePrice = variant?.Price ?? product.BasePrice,
+                        price = variant is null && product.IsOfferActive && product.OfferPrice.HasValue &&
+                            product.OfferStartsAt <= DateTimeOffset.UtcNow && product.OfferEndsAt > DateTimeOffset.UtcNow
+                            ? product.OfferPrice.Value : variant?.Price ?? product.BasePrice,
                         currency = product.Currency,
                         quantity = x.Quantity
                     };
@@ -352,7 +355,11 @@ public static class CustomerCommerceEndpoints
                 }
                 else
                 {
-                    lines.Add(new OrderItem(product.Id, product.Name, product.Sku, item.Quantity, product.BasePrice));
+                    var now = DateTimeOffset.UtcNow;
+                    var unitPrice = product.IsOfferActive && product.OfferPrice.HasValue &&
+                        product.OfferStartsAt <= now && product.OfferEndsAt > now
+                        ? product.OfferPrice.Value : product.BasePrice;
+                    lines.Add(new OrderItem(product.Id, product.Name, product.Sku, item.Quantity, unitPrice));
                 }
             }
             var subtotal = lines.Sum(x => x.LineTotal);
