@@ -14,24 +14,33 @@ html[lang="ar"] .velora-wordmark,html[lang="ar"] .font-mono{font-family:var(--fo
 .velora-admin-shell{color:#11100f}.velora-admin-content>main>header{display:none!important}body:has(.velora-admin-shell) footer{display:none!important}.velora-admin-content>main{min-height:calc(100vh - 72px)!important}@media(max-width:1023px){.velora-admin-content{padding-inline-start:0}}body:has(.admin-login-screen) footer{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
-/* Responsive collection carousel: the desktop grid remains untouched. */
+/* Responsive collection carousel: desktop collection grid stays unchanged. */
 .velora-collections-section .velora-collection-heading{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
 .velora-collections-section[data-revealed="true"] .velora-collection-heading{opacity:1;transform:translateY(0)}
 .velora-collection-card{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease,border-color .35s ease,box-shadow .35s ease}
 .velora-collections-section[data-revealed="true"] .velora-collection-card{opacity:1;transform:translateY(0)}
-.velora-collection-arrow{display:inline-flex;width:42px;height:42px;flex:0 0 auto;align-items:center;justify-content:center;border:1px solid rgba(197,164,109,.55);border-radius:9999px;background:#17130f;color:#e8d6b5;transition:background .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+.velora-collection-arrow{display:inline-flex;width:30px;height:30px;flex:0 0 auto;align-items:center;justify-content:center;border:1px solid rgba(197,164,109,.62);border-radius:9999px;background:rgba(23,19,15,.88);color:#e8d6b5;box-shadow:0 3px 12px rgba(0,0,0,.22);backdrop-filter:blur(8px);transition:background .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
 .velora-collection-arrow:not(:disabled):hover{border-color:#c5a46d;background:#c5a46d;color:#17130f}
-.velora-collection-arrow:disabled{cursor:not-allowed;opacity:.32}
+.velora-collection-arrow:disabled{cursor:not-allowed;opacity:.28}
 .velora-collection-arrow:focus-visible{outline:3px solid rgba(197,164,109,.75);outline-offset:3px}
 @media(max-width:1023px){
- .velora-collection-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 1px 12px;touch-action:pan-x;direction:rtl}
+ .velora-collection-carousel{width:calc(100% + 2.5rem);margin-inline:-1.25rem}
+ .velora-collection-track{display:flex;gap:10px;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 14px;scroll-padding-inline:0;touch-action:pan-x;direction:rtl;mask-image:linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%)}
  html[dir="ltr"] .velora-collection-track{direction:ltr}
  .velora-collection-track::-webkit-scrollbar{display:none}
- .velora-collection-card{width:min(72vw,250px);min-width:min(72vw,250px);min-height:250px;flex:0 0 auto;scroll-snap-align:start}
+ .velora-collection-card{width:clamp(142px,43vw,168px);min-width:clamp(142px,43vw,168px);min-height:198px;height:198px;flex:0 0 auto;scroll-snap-align:start;border-radius:1rem;padding:12px}
+ .velora-collection-card h3{font-size:1rem;line-height:1.35}
+ .velora-collection-card p{margin-top:6px;font-size:9px;line-height:1.55}
+ .velora-collection-card .relative.z-10.flex.h-10{width:30px;height:30px}
+ .velora-collection-arrow-prev{inset-inline-start:8px}
+ .velora-collection-arrow-next{inset-inline-end:8px}
 }
 @media(min-width:640px) and (max-width:1023px){
- .velora-collection-track{gap:16px}
- .velora-collection-card{width:min(38vw,285px);min-width:min(38vw,285px);min-height:285px}
+ .velora-collection-carousel{width:calc(100% + 4rem);margin-inline:-2rem}
+ .velora-collection-track{gap:12px}
+ .velora-collection-card{width:clamp(170px,25vw,196px);min-width:clamp(170px,25vw,196px);height:224px;min-height:224px;padding:14px}
+ .velora-collection-card h3{font-size:1.1rem}
+ .velora-collection-card p{font-size:10px}
 }
 @media(min-width:1024px){
  .velora-collection-track{display:grid}
