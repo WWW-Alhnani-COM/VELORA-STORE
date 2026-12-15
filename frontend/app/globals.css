@@ -31,7 +31,7 @@ html[lang="ar"] .velora-wordmark,html[lang="ar"] .font-mono{font-family:var(--fo
  .velora-collection-card{width:clamp(142px,43vw,168px);min-width:clamp(142px,43vw,168px);min-height:198px;height:198px;flex:0 0 auto;scroll-snap-align:start;border-radius:1rem;padding:12px}
  .velora-collection-card h3{font-size:1rem;line-height:1.35}
  .velora-collection-card p{margin-top:6px;font-size:9px;line-height:1.55}
- .velora-collection-card .relative.z-10.flex.h-10{width:30px;height:30px}
+ .velora-collection-link-icon{width:30px;height:30px}
  .velora-collection-arrow-prev{inset-inline-start:8px}
  .velora-collection-arrow-next{inset-inline-end:8px}
 }
