@@ -7,7 +7,7 @@ import { useLanguage } from "../language-provider";
 import { clearAdminSession, getAdminSession } from "../../lib/admin-session";
 import {
   LayoutDashboard, Package, Tags, ClipboardList, Users, TicketPercent,
-  Image, FileText, Settings, Languages, LogOut, Menu, Dumbbell, Boxes, Bell, History
+  Image, FileText, Settings, Languages, LogOut, Menu, Dumbbell, Boxes, Bell, History, Headset
 } from "lucide-react";
 
 const links = [
@@ -15,7 +15,7 @@ const links = [
   { href: "/admin", icon: Package, en: "Products", ar: "المنتجات" },
   { href: "/admin/categories", icon: Tags, en: "Categories", ar: "التصنيفات" },
   { href: "/admin/operations", icon: ClipboardList, en: "Orders & inventory", ar: "الطلبات والمخزون" },
-  { href: "/admin/customers", icon: Users, en: "Customers", ar: "العملاء" },
+  { href: "/admin/customers", icon: Users, en: "Customers", ar: "العملاء" },\n  { href: "/admin/support", icon: Headset, en: "Support inbox", ar: "رسائل الدعم" },
   { href: "/admin/coupons", icon: TicketPercent, en: "Discount coupons", ar: "كوبونات الخصم" },
   { href: "/admin/banners", icon: Image, en: "Banners", ar: "البنرات" },
   { href: "/admin/content", icon: FileText, en: "Pages & content", ar: "الصفحات والمحتوى" },
