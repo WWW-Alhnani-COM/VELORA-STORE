@@ -2,6 +2,7 @@
 
 import { Check, Eye, Package, X } from "lucide-react";
 import { ImageUploader } from "./image-uploader";
+import { SaudiRiyalPrice } from "../saudi-riyal-price";
 
 type Category = { id: string; name: string; nameAr?: string | null; slug: string; isActive: boolean };
 type Draft = {
@@ -21,8 +22,8 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
   const productName = ar ? draft.nameAr || draft.name || "اسم المنتج" : draft.name || "Product name";
   const productDescription = ar ? draft.descriptionAr || draft.description : draft.description;
   const money = (() => {
-    try { return new Intl.NumberFormat(ar ? "ar" : "en", { style: "currency", currency: draft.currency || "USD" }).format(Number(draft.basePrice) || 0); }
-    catch { return `${Number(draft.basePrice) || 0} ${draft.currency || "USD"}`; }
+    try { return new Intl.NumberFormat(ar ? "ar" : "en", { style: "currency", currency: "SAR" }).format(Number(draft.basePrice) || 0); }
+    catch { return `${Number(draft.basePrice) || 0} SAR`; }
   })();
   const variantsCount = draft.variantsText.split("\n").filter(line => line.split("|").length >= 5 && line.split("|")[0]?.trim()).length;
 
@@ -50,8 +51,8 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={ar ? "اسم المنتج بالإنجليزية *" : "Product name (English) *"} value={draft.name} onChange={v=>onChange("name",v)}/>
                 <Field label={ar ? "اسم المنتج بالعربية" : "Product name (Arabic)"} value={draft.nameAr || ""} onChange={v=>onChange("nameAr",v)}/>
-                <Field label="Slug *" value={draft.slug} onChange={v=>onChange("slug",v)}/>
-                <Field label="SKU *" value={draft.sku} onChange={v=>onChange("sku",v)}/>
+                <div><Field label="Slug *" value={draft.slug} onChange={v=>onChange("slug",v)}/><p className="mt-1 text-[10px] font-normal text-black/40">{ar ? "يُنشأ تلقائياً من اسم المنتج، ويمكنك تعديله." : "Generated from the product name; you can edit it."}</p></div>
+                <div><Field label="SKU *" value={draft.sku} onChange={v=>onChange("sku",v)}/><p className="mt-1 text-[10px] font-normal text-black/40">{ar ? "رمز فريد يُنشأ تلقائياً لإدارة المنتج." : "A unique product code generated automatically."}</p></div>
                 <div className="sm:col-span-2"><Field label={ar ? "الوصف بالإنجليزية *" : "Description (English) *"} value={draft.description} onChange={v=>onChange("description",v)} area/></div>
                 <div className="sm:col-span-2"><Field label={ar ? "الوصف بالعربية" : "Description (Arabic)"} value={draft.descriptionAr || ""} onChange={v=>onChange("descriptionAr",v)} area/></div>
               </div>
@@ -69,7 +70,7 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
               <h4 className="mb-4 text-sm font-black">{ar ? "السعر والمخزون" : "Pricing & inventory"}</h4>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={ar ? "السعر" : "Price"} type="number" value={String(draft.basePrice)} onChange={v=>onChange("basePrice",Number(v))}/>
-                <Field label={ar ? "العملة" : "Currency"} value={draft.currency} onChange={v=>onChange("currency",v.toUpperCase())}/>
+                <div className="block text-xs font-bold">{ar ? "العملة" : "Currency"}<div className="mt-2 flex h-11 items-center justify-between rounded-xl border border-black/10 bg-[#f1ece3] px-3 text-sm"><span>{ar ? "الريال السعودي" : "Saudi Riyal"}</span><span className="text-[10px] font-bold text-black/45">SAR</span></div></div>
                 <Field label={ar ? "الكمية المتاحة" : "Stock quantity"} type="number" value={String(draft.stockQuantity)} onChange={v=>onChange("stockQuantity",Number(v))}/>
                 <label className="block text-xs font-bold">{ar ? "التصنيف" : "Category"}<select value={draft.categoryId || ""} onChange={e=>onChange("categoryId",e.target.value)} className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#9b7843]"><option value="">{ar ? "بدون تصنيف" : "Uncategorized"}</option>{categories.map(c=><option key={c.id} value={c.id}>{ar ? c.nameAr || c.name : c.name}</option>)}</select></label>
               </div>
@@ -92,7 +93,7 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
               <div className="relative aspect-[4/5]">
                 {draft.imageUrl ? <img src={draft.imageUrl} alt={productName} className="h-full w-full object-cover"/> : <div className="flex h-full flex-col items-center justify-center text-[#c5a46d]/65"><Package size={38}/><span className="mt-3 text-[10px] font-bold tracking-[.2em]">VELORA</span></div>}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"/>
-                <div className="absolute inset-x-0 bottom-0 p-5 text-white"><p className="text-[9px] font-bold tracking-wider text-[#f0d9ad]">{category ? (ar ? category.nameAr || category.name : category.name) : "VELORA"}</p><h4 className="mt-2 line-clamp-2 text-base font-extrabold">{productName}</h4><div className="mt-3 flex items-center justify-between"><span className="text-sm font-black">{money}</span><span className="text-[10px] font-bold">{draft.stockQuantity > 0 ? (ar ? "متوفر" : "In stock") : (ar ? "غير متوفر" : "Out of stock")}</span></div></div>
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white"><p className="text-[9px] font-bold tracking-wider text-[#f0d9ad]">{category ? (ar ? category.nameAr || category.name : category.name) : "VELORA"}</p><h4 className="mt-2 line-clamp-2 text-base font-extrabold">{productName}</h4><div className="mt-3 flex items-center justify-between"><span className="text-sm font-black"><SaudiRiyalPrice value={draft.basePrice} ar={ar}/></span><span className="text-[10px] font-bold">{draft.stockQuantity > 0 ? (ar ? "متوفر" : "In stock") : (ar ? "غير متوفر" : "Out of stock")}</span></div></div>
                 {draft.isFeatured && <span className="absolute end-3 top-3 rounded-full border border-[#e4c895]/80 bg-black/40 px-3 py-1 text-[9px] font-extrabold text-[#f0d9ad]">{ar ? "مميز" : "FEATURED"}</span>}
               </div>
               <div className="bg-white p-4"><p className="line-clamp-3 text-xs leading-6 text-black/55">{productDescription || (ar ? "سيظهر وصف المنتج هنا..." : "Product description will appear here...")}</p><p className="mt-3 text-[10px] text-black/40">{ar ? "رمز المنتج" : "SKU"}: {draft.sku || "—"}</p></div>
