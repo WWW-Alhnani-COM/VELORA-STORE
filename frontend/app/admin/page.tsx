@@ -73,7 +73,14 @@ export default function AdminProductsPage() {
       const next = { ...current, [field]: value };
       if (!editing && field === "name") {
         const previousAutoSlug = slugify(current.name);
-        if (!current.slug || current.slug === previousAutoSlug) next.slug = slugify(String(value)) || "velora-product";
+        const slugWasGenerated = !current.slug || current.slug === previousAutoSlug || (!!previousAutoSlug && current.slug.startsWith(previousAutoSlug + "-"));
+        if (slugWasGenerated) {
+          const base = slugify(String(value)) || "velora-product";
+          let candidate = base;
+          let suffix = 2;
+          while (products.some(product => product.slug.toLowerCase() === candidate.toLowerCase())) candidate = base + "-" + suffix++;
+          next.slug = candidate;
+        }
       }
       if (!editing) next.currency = "SAR";
       return next;
