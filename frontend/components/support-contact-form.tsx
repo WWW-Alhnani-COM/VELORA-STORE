@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { customerRequest, getCustomerToken } from "../lib/customer-session";
 import type { FormEvent } from "react";
 import { useLanguage } from "./language-provider";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
@@ -10,8 +12,13 @@ export function SupportContactForm(){
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [sent,setSent]=useState(false);
  const update=(key:keyof typeof form,value:string)=>setForm(old=>({...old,[key]:value}));
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");setSent(false);
-  try{const response=await fetch(API+"/api/v1/support/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
-   if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.message||"Unable to send your message.");}
+  try{
+   if(getCustomerToken()){
+    await customerRequest("/api/v1/account/support/messages",{method:"POST",body:JSON.stringify({phone:form.phone,orderNumber:form.orderNumber,subject:form.subject,message:form.message})});
+   }else{
+    const response=await fetch(API+"/api/v1/support/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+    if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.message||"Unable to send your message.");}
+   }
    setSent(true);setForm({name:"",email:"",phone:"",orderNumber:"",subject:"",message:""});
   }catch(err){setError(err instanceof Error?err.message:(ar?"تعذر إرسال الرسالة.":"Unable to send message."));}finally{setBusy(false);}
  }
@@ -27,7 +34,7 @@ export function SupportContactForm(){
   <label className="mt-5 block text-xs font-bold">{ar?"تفاصيل الرسالة":"Message"}<textarea required minLength={10} maxLength={5000} rows={6} value={form.message} onChange={e=>update("message",e.target.value)} className="mt-2 w-full rounded-xl border border-black/10 bg-white p-4 text-sm leading-7 outline-none focus:border-[#c5a46d]"/></label>
   <p className="mt-3 text-[11px] leading-6 text-black/45">{ar?"بإرسال الرسالة، سيتم استخدام بياناتك للرد على طلب الدعم ومعالجته وفق سياسة الخصوصية.":"By sending this message, your details will be used to handle your support request under our Privacy Policy."}</p>
   {error&&<p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-  {sent&&<p role="status" className="mt-4 flex items-center gap-2 text-sm font-semibold text-green-700"><CheckCircle2 size={17}/>{ar?"تم استلام رسالتك بنجاح.":"Your message has been received."}</p>}
+  {sent&&<p role="status" className="mt-4 flex items-center gap-2 text-sm font-semibold text-green-700"><CheckCircle2 size={17}/>{ar?"تم استلام رسالتك بنجاح.":"Your message has been received."}{getCustomerToken()&&<> <Link className="underline" href="/account/support">{ar?"عرض طلبات الدعم":"View support requests"}</Link></>}</p>}
   <button disabled={busy} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#17130f] px-7 text-xs font-bold text-[#c5a46d] disabled:opacity-50">{busy?<Loader2 size={16} className="animate-spin"/>:<Send size={16} />}{ar?"إرسال إلى فريق الدعم":"Send to support"}</button>
  </form>;
 }

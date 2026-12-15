@@ -253,8 +253,29 @@ admin.MapGet("/support/messages", async (string? status, SportStoreDbContext db,
     var query = db.SupportMessages.AsNoTracking().AsQueryable();
     if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
     return Results.Ok(await query.OrderByDescending(x => x.CreatedAt)
-        .Select(x => new { x.Id, x.Name, x.Email, x.Phone, x.OrderNumber, x.Subject, x.Message, x.Status, x.CreatedAt, x.UpdatedAt })
+        .Select(x => new { x.Id, x.CustomerId, x.Name, x.Email, x.Phone, x.OrderNumber, x.Subject, x.Message, x.Status, x.CreatedAt, x.UpdatedAt,
+            Replies = db.SupportMessageReplies.AsNoTracking().Where(r => r.SupportMessageId == x.Id).OrderBy(r => r.CreatedAt)
+                .Select(r => new { r.Id, r.Sender, r.Message, r.CreatedAt }).ToList() })
         .ToListAsync(ct));
+});
+
+admin.MapPost("/support/messages/{id:guid}/replies", async (Guid id, SupportReplyRequest request, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var message = request.Message?.Trim() ?? "";
+    if (message.Length is < 1 or > 5000)
+        return Results.BadRequest(new { message = "Reply must contain between 1 and 5000 characters." });
+    var ticket = await db.SupportMessages.SingleOrDefaultAsync(x => x.Id == id, ct);
+    if (ticket is null) return Results.NotFound();
+    var reply = new SportStore.Domain.Operations.SupportMessageReply(ticket.Id, "Admin", message);
+    db.SupportMessageReplies.Add(reply);
+    if (ticket.Status == "New") ticket.UpdateStatus("InProgress");
+    if (ticket.CustomerId.HasValue)
+        db.StoreNotifications.Add(new SportStore.Domain.Operations.StoreNotification(ticket.CustomerId,
+            "Support team replied", "رد فريق الدعم",
+            $"The support team replied to your request: {ticket.Subject}",
+            $"قام فريق الدعم بالرد على طلبك: {ticket.Subject}", "Support"));
+    await db.SaveChangesAsync(ct);
+    return Results.Created($"/api/v1/admin/support/messages/{id}/replies", new { reply.Id, reply.Sender, reply.Message, reply.CreatedAt, status = ticket.Status });
 });
 
 admin.MapPut("/support/messages/{id:guid}/status", async (Guid id, SupportMessageStatusRequest request, SportStoreDbContext db, CancellationToken ct) =>
@@ -264,7 +285,13 @@ admin.MapPut("/support/messages/{id:guid}/status", async (Guid id, SupportMessag
         return Results.BadRequest(new { message = "Unsupported support message status." });
     var ticket = await db.SupportMessages.SingleOrDefaultAsync(x => x.Id == id, ct);
     if (ticket is null) return Results.NotFound();
+    var changed = ticket.Status != request.Status;
     ticket.UpdateStatus(request.Status);
+    if (changed && ticket.CustomerId.HasValue)
+        db.StoreNotifications.Add(new SportStore.Domain.Operations.StoreNotification(ticket.CustomerId,
+            "Support request updated", "تم تحديث طلب الدعم",
+            $"Your support request \"{ticket.Subject}\" is now {request.Status}.",
+            $"تم تحديث حالة طلب الدعم \"{ticket.Subject}\" إلى {request.Status}.", "Support"));
     await db.SaveChangesAsync(ct);
     return Results.NoContent();
 });
@@ -786,6 +813,7 @@ static Dictionary<string, string[]>? ValidateProduct(ProductWriteRequest request
 public sealed record AdminLoginRequest(string Email, string Password);
 public sealed record SupportMessageRequest(string Name, string Email, string? Phone, string? OrderNumber, string Subject, string Message);
 public sealed record SupportMessageStatusRequest(string Status);
+public sealed record SupportReplyRequest(string Message);
 public sealed record AdminNotificationRequest(string Title, string? TitleAr, string Message, string? MessageAr, string? Type = "Info");
 
 public sealed record ProductWriteRequest(
