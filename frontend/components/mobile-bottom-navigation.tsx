@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
-import {House,Grid2X2,ShoppingBag,ClipboardList,Menu,X,MapPin,Bell,Heart,Headset,Info,Phone,HelpCircle,ShieldCheck,Truck,FileText,Globe,ChevronLeft,ChevronRight} from "lucide-react";
+import {House,Grid2X2,ShoppingBag,ClipboardList,Menu,X,MapPin,Bell,Heart,Headset,Info,Phone,HelpCircle,ShieldCheck,Truck,FileText,Globe,ChevronLeft,ChevronRight,UserRound} from "lucide-react";
 import {useLanguage} from "./language-provider";
 import {cartCount} from "../lib/cart";
 
