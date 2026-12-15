@@ -174,6 +174,59 @@ v1.MapGet("/products", async (
         totalPages = (int)Math.Ceiling(total / (double)currentPageSize) });
 }).WithName("GetProducts");
 
+
+v1.MapGet("/storefront/featured-products", async (SportStoreDbContext db, CancellationToken ct) =>
+{
+    var now = DateTimeOffset.UtcNow;
+    return Results.Ok(await db.Products.AsNoTracking().Where(x => x.IsPublished && x.IsFeatured)
+        .OrderByDescending(x => x.CreatedAt).Take(8)
+        .Select(x => new { x.Id, x.Name, x.NameAr, x.Slug, x.ImageUrl, x.BasePrice,
+            price = x.IsOfferActive && x.OfferPrice.HasValue && x.OfferStartsAt <= now && x.OfferEndsAt > now ? x.OfferPrice.Value : x.BasePrice,
+            x.OfferPrice, x.OfferDiscountType, x.OfferDiscountValue, x.Currency, x.StockQuantity,
+            Category = x.Category == null ? null : new { x.Category.Name, x.Category.NameAr } })
+        .ToListAsync(ct));
+}).WithName("GetFeaturedProducts");
+
+v1.MapGet("/storefront/best-sellers", async (SportStoreDbContext db, CancellationToken ct) =>
+{
+    var sold = await (from item in db.OrderItems
+        join order in db.Orders on item.OrderId equals order.Id
+        where order.Status != "Cancelled" && item.ProductId.HasValue
+        group item by item.ProductId!.Value into grouped
+        orderby grouped.Sum(x => x.Quantity) descending
+        select new { ProductId = grouped.Key, TotalSold = grouped.Sum(x => x.Quantity) })
+        .Take(8).ToListAsync(ct);
+    var ids = sold.Select(x => x.ProductId).ToList();
+    var products = await db.Products.AsNoTracking().Where(x => x.IsPublished && ids.Contains(x.Id))
+        .Select(x => new { x.Id, x.Name, x.NameAr, x.Slug, x.ImageUrl, x.BasePrice, x.OfferPrice,
+            x.OfferDiscountType, x.OfferDiscountValue, x.IsOfferActive, x.OfferStartsAt, x.OfferEndsAt,
+            x.Currency, x.StockQuantity, Category = x.Category == null ? null : new { x.Category.Name, x.Category.NameAr } })
+        .ToListAsync(ct);
+    var now = DateTimeOffset.UtcNow;
+    return Results.Ok(sold.Where(s => products.Any(p => p.Id == s.ProductId)).Select(s =>
+    {
+        var p = products.Single(x => x.Id == s.ProductId);
+        var onOffer = p.IsOfferActive && p.OfferPrice.HasValue && p.OfferStartsAt <= now && p.OfferEndsAt > now;
+        return new { p.Id, p.Name, p.NameAr, p.Slug, p.ImageUrl, p.BasePrice,
+            price = onOffer ? p.OfferPrice!.Value : p.BasePrice, p.OfferPrice, p.OfferDiscountType,
+            p.OfferDiscountValue, p.Currency, p.StockQuantity, totalSold = s.TotalSold, p.Category };
+    }));
+}).WithName("GetBestSellingProducts");
+
+v1.MapGet("/storefront/offers", async (SportStoreDbContext db, CancellationToken ct) =>
+{
+    var now = DateTimeOffset.UtcNow;
+    return Results.Ok(await db.Products.AsNoTracking()
+        .Where(x => x.IsPublished && x.IsOfferActive && x.OfferPrice.HasValue &&
+            x.OfferStartsAt <= now && x.OfferEndsAt > now)
+        .OrderBy(x => x.OfferEndsAt).Take(12)
+        .Select(x => new { x.Id, x.Name, x.NameAr, x.Slug, x.ImageUrl, x.BasePrice,
+            price = x.OfferPrice!.Value, x.OfferDiscountType, x.OfferDiscountValue,
+            x.Currency, x.StockQuantity, x.OfferStartsAt, x.OfferEndsAt,
+            Category = x.Category == null ? null : new { x.Category.Name, x.Category.NameAr } })
+        .ToListAsync(ct));
+}).WithName("GetActiveProductOffers");
+
 v1.MapGet("/products/{slug}", async (string slug, SportStoreDbContext db, CancellationToken cancellationToken) =>
 {
     var product = await db.Products.AsNoTracking()
@@ -292,6 +345,56 @@ admin.MapPut("/support/messages/{id:guid}/status", async (Guid id, SupportMessag
             "Support request updated", "تم تحديث طلب الدعم",
             $"Your support request \"{ticket.Subject}\" is now {request.Status}.",
             $"تم تحديث حالة طلب الدعم \"{ticket.Subject}\" إلى {request.Status}.", "Support"));
+    await db.SaveChangesAsync(ct);
+    return Results.NoContent();
+});
+
+
+admin.MapGet("/offers", async (SportStoreDbContext db, CancellationToken ct) =>
+    Results.Ok(await db.Products.AsNoTracking().Where(x => x.OfferPrice.HasValue)
+        .OrderByDescending(x => x.OfferStartsAt)
+        .Select(x => new { x.Id, x.Name, x.NameAr, x.Slug, x.ImageUrl, x.BasePrice, x.OfferPrice,
+            x.OfferDiscountType, x.OfferDiscountValue, x.OfferStartsAt, x.OfferEndsAt, x.IsOfferActive,
+            HasVariants = db.ProductVariants.Any(v => v.ProductId == x.Id) })
+        .ToListAsync(ct)));
+
+admin.MapPost("/offers/{productId:guid}", async (Guid productId, OfferWriteRequest request, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var product = await db.Products.SingleOrDefaultAsync(x => x.Id == productId, ct);
+    if (product is null) return Results.NotFound();
+    if (await db.ProductVariants.AnyAsync(x => x.ProductId == productId, ct))
+        return Results.Conflict(new { message = "Offers currently support products without variants. Set variant pricing individually instead." });
+    if (request.StartsAt >= request.EndsAt || request.DiscountType is not ("Percentage" or "FixedPrice") ||
+        request.DiscountValue <= 0 || (request.DiscountType == "Percentage" && request.DiscountValue > 100) ||
+        (request.DiscountType == "FixedPrice" && request.DiscountValue >= product.BasePrice))
+        return Results.BadRequest(new { message = "Enter a valid discount and a date range; the offer price must be below the regular price." });
+    try { product.SetOffer(request.DiscountType, request.DiscountValue, request.StartsAt, request.EndsAt, request.IsActive); }
+    catch (ArgumentException) { return Results.BadRequest(new { message = "The offer details are invalid." }); }
+    await db.SaveChangesAsync(ct);
+    return Results.Ok(new { product.Id, product.OfferPrice, product.OfferStartsAt, product.OfferEndsAt, product.IsOfferActive });
+});
+
+admin.MapPut("/offers/{productId:guid}", async (Guid productId, OfferWriteRequest request, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var product = await db.Products.SingleOrDefaultAsync(x => x.Id == productId, ct);
+    if (product is null) return Results.NotFound();
+    if (await db.ProductVariants.AnyAsync(x => x.ProductId == productId, ct))
+        return Results.Conflict(new { message = "Offers currently support products without variants." });
+    if (request.StartsAt >= request.EndsAt || request.DiscountType is not ("Percentage" or "FixedPrice") ||
+        request.DiscountValue <= 0 || (request.DiscountType == "Percentage" && request.DiscountValue > 100) ||
+        (request.DiscountType == "FixedPrice" && request.DiscountValue >= product.BasePrice))
+        return Results.BadRequest(new { message = "Enter a valid discount and a date range; the offer price must be below the regular price." });
+    try { product.SetOffer(request.DiscountType, request.DiscountValue, request.StartsAt, request.EndsAt, request.IsActive); }
+    catch (ArgumentException) { return Results.BadRequest(new { message = "The offer details are invalid." }); }
+    await db.SaveChangesAsync(ct);
+    return Results.NoContent();
+});
+
+admin.MapDelete("/offers/{productId:guid}", async (Guid productId, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var product = await db.Products.SingleOrDefaultAsync(x => x.Id == productId, ct);
+    if (product is null) return Results.NotFound();
+    product.ClearOffer();
     await db.SaveChangesAsync(ct);
     return Results.NoContent();
 });
@@ -828,5 +931,6 @@ public sealed record CategoryWriteRequest(string Name, string Slug, string? Desc
 public sealed record ContentPageWriteRequest(string Slug, string Title, string? TitleAr, string Body, string? BodyAr, bool IsPublished);
 public sealed record BannerWriteRequest(string Title, string? TitleAr, string? Subtitle, string? SubtitleAr, string? ImageUrl, string? MobileImageUrl, string? LinkUrl, int SortOrder, bool IsActive, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt);
 public sealed record StoreSettingsWriteRequest(string StoreName, string? StoreNameAr, string? LogoUrl, string? SupportEmail, string? SupportPhone, string? WhatsAppNumber, string DefaultCurrency, decimal DefaultShippingFee, decimal? FreeShippingThreshold, string? ShippingNotice, string? ShippingNoticeAr, string? HeroImageUrl = null);
+public sealed record OfferWriteRequest(string DiscountType, decimal DiscountValue, DateTimeOffset StartsAt, DateTimeOffset EndsAt, bool IsActive);
 public sealed record CouponValidationRequest(string Code, decimal Subtotal);
 public sealed record CouponWriteRequest(string Code, string? Description, string? DescriptionAr, string DiscountType, decimal DiscountValue, decimal MinimumSubtotal, decimal? MaximumDiscount, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, int? MaxRedemptions, bool IsActive);
