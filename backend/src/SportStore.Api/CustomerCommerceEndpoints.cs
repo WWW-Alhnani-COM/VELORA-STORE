@@ -12,6 +12,42 @@ public static class CustomerCommerceEndpoints
     public static IEndpointRouteBuilder MapCustomerCommerce(this IEndpointRouteBuilder endpoints)
     {
         var account = endpoints.MapGroup("/api/v1/account");
+        account.MapPost("/support/messages", async Task<IResult> (SupportMessageRequest request, HttpContext http, SportStoreDbContext db, IConfiguration config, CancellationToken ct) =>
+        {
+            var customerId = Tokens.ReadCustomerId(http, config);
+            if (customerId is null) return Results.Unauthorized();
+            var customer = await db.Customers.SingleOrDefaultAsync(x => x.Id == customerId, ct);
+            if (customer is null) return Results.Unauthorized();
+            var name = customer.FullName;
+            var email = customer.Email;
+            var subject = request.Subject?.Trim() ?? "";
+            var message = request.Message?.Trim() ?? "";
+            if (subject.Length is < 3 or > 160 || message.Length is < 10 or > 5000 ||
+                request.Phone?.Length > 40 || request.OrderNumber?.Length > 40)
+                return Results.BadRequest(new { message = "Please provide a valid subject and message." });
+            var ticket = new SupportMessage(name, email, request.Phone ?? customer.Phone, request.OrderNumber, subject, message, customer.Id);
+            db.SupportMessages.Add(ticket);
+            db.StoreNotifications.Add(new StoreNotification(customer.Id,
+                "Support request received", "تم استلام طلب الدعم",
+                $"Your support request \"{ticket.Subject}\" was sent successfully. Our team will reply in your account.",
+                $"تم إرسال طلب الدعم \"{ticket.Subject}\" بنجاح. سيصلك رد الفريق في حسابك.", "Support"));
+            await db.SaveChangesAsync(ct);
+            return Results.Created("/api/v1/account/support/messages", new { ticket.Id, ticket.Subject, ticket.Status, ticket.CreatedAt });
+        });
+
+        account.MapGet("/support/messages", async Task<IResult> (HttpContext http, SportStoreDbContext db, IConfiguration config, CancellationToken ct) =>
+        {
+            var customerId = Tokens.ReadCustomerId(http, config);
+            if (customerId is null) return Results.Unauthorized();
+            return Results.Ok(await db.SupportMessages.AsNoTracking().Where(x => x.CustomerId == customerId)
+                .OrderByDescending(x => x.CreatedAt)
+                .Select(x => new { x.Id, x.Subject, x.Message, x.Status, x.CreatedAt, x.UpdatedAt,
+                    Replies = db.SupportMessageReplies.AsNoTracking().Where(r => r.SupportMessageId == x.Id)
+                        .OrderBy(r => r.CreatedAt).Select(r => new { r.Id, r.Sender, r.Message, r.CreatedAt }).ToList() })
+                .ToListAsync(ct));
+        });
+
+
         account.MapPost("/register", async Task<IResult> (RegisterRequest request, SportStoreDbContext db, IConfiguration config, CancellationToken ct) =>
         {
             if (!AuthConfigured(config)) return Results.Problem("Customer authentication is not configured.", statusCode: 503);
@@ -396,6 +432,7 @@ public static class CustomerCommerceEndpoints
     }
 
     private static bool AuthConfigured(IConfiguration config) => (config["CustomerAuth:SigningKey"]?.Length ?? 0) >= 32;
+    public sealed record SupportMessageRequest(string? Phone, string? OrderNumber, string Subject, string Message);
     public sealed record RegisterRequest(string FullName, string Email, string Password, string? Phone);
     public sealed record LoginRequest(string Email, string Password);
     public sealed record ProfileRequest(string FullName, string? Phone);
