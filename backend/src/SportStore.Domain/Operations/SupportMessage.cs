@@ -10,13 +10,12 @@ public sealed class SupportMessage
     public string Subject { get; private set; } = string.Empty;
     public string Message { get; private set; } = string.Empty;
     public string Status { get; private set; } = "New";
-    public string? IpAddress { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
     private SupportMessage() { }
 
-    public SupportMessage(string name, string email, string? phone, string? orderNumber, string subject, string message, string? ipAddress)
+    public SupportMessage(string name, string email, string? phone, string? orderNumber, string subject, string message)
     {
         Name = name.Trim();
         Email = email.Trim();
@@ -24,7 +23,6 @@ public sealed class SupportMessage
         OrderNumber = string.IsNullOrWhiteSpace(orderNumber) ? null : orderNumber.Trim();
         Subject = subject.Trim();
         Message = message.Trim();
-        IpAddress = ipAddress;
     }
 
     public void UpdateStatus(string status)
