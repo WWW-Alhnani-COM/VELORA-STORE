@@ -1,1 +1,2 @@
-import { StoreInfoPage } from "../../../components/store-info-page";\nexport default function Page(){return <StoreInfoPage page="shipping"/>;}\n
+import { StoreInfoPage } from "../../../components/store-info-page";
+export default function Page(){return <StoreInfoPage page="shipping"/>;}
