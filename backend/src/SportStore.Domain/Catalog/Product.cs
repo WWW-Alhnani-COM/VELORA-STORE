@@ -15,6 +15,12 @@ public sealed class Product
     public string? ImageUrl { get; private set; }
     public string Currency { get; private set; } = "USD";
     public decimal BasePrice { get; private set; }
+    public decimal? OfferPrice { get; private set; }
+    public string? OfferDiscountType { get; private set; }
+    public decimal? OfferDiscountValue { get; private set; }
+    public DateTimeOffset? OfferStartsAt { get; private set; }
+    public DateTimeOffset? OfferEndsAt { get; private set; }
+    public bool IsOfferActive { get; private set; }
     public int StockQuantity { get; private set; }
     public bool IsFeatured { get; private set; }
     public bool IsPublished { get; private set; }
@@ -31,6 +37,23 @@ public sealed class Product
 
 
     public void SetBrand(string brand) => Brand = brand.Trim();
+
+    public void SetOffer(string discountType, decimal discountValue, DateTimeOffset startsAt, DateTimeOffset endsAt, bool isActive)
+    {
+        if (discountType is not ("Percentage" or "FixedPrice")) throw new ArgumentException("Unsupported offer type.");
+        if (discountValue <= 0 || (discountType == "Percentage" && discountValue > 100)) throw new ArgumentOutOfRangeException(nameof(discountValue));
+        var offerPrice = discountType == "Percentage" ? Math.Round(BasePrice * (1m - discountValue / 100m), 2, MidpointRounding.AwayFromZero) : discountValue;
+        if (offerPrice < 0 || offerPrice >= BasePrice) throw new ArgumentOutOfRangeException(nameof(discountValue), "Offer price must be lower than the regular price.");
+        if (endsAt <= startsAt) throw new ArgumentException("Offer end must be after its start.");
+        OfferDiscountType = discountType; OfferDiscountValue = discountValue; OfferPrice = offerPrice;
+        OfferStartsAt = startsAt; OfferEndsAt = endsAt; IsOfferActive = isActive;
+    }
+
+    public void ClearOffer()
+    {
+        OfferPrice = null; OfferDiscountType = null; OfferDiscountValue = null;
+        OfferStartsAt = null; OfferEndsAt = null; IsOfferActive = false;
+    }
 
     public void AdjustStock(int quantityChange)
     {
