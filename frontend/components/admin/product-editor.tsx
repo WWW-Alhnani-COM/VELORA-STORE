@@ -26,7 +26,7 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
   })();
   const variantsCount = draft.variantsText.split("\n").filter(line => line.split("|").length >= 5 && line.split("|")[0]?.trim()).length;
 
-  return <div className="fixed bottom-0 start-0 top-[72px] z-20 flex min-w-0 flex-col border-s border-black/10 bg-[#f7f4ee] shadow-2xl lg:start-[258px]" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
+  return <div className="fixed bottom-0 start-0 end-0 top-[72px] z-20 flex min-w-0 flex-col border-s border-black/10 bg-[#f7f4ee] shadow-2xl lg:start-[258px]" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
     <div className="flex min-h-[76px] shrink-0 items-center justify-between border-b border-black/10 bg-white px-5 sm:px-8">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c5a46d]/20 text-[#9b7843]"><Package size={19}/></span>
