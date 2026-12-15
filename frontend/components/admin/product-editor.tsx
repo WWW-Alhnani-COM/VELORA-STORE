@@ -86,6 +86,18 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
               <Toggle checked={draft.isPublished} onChange={v=>onChange("isPublished",v)} label={ar ? "نشر المنتج في المتجر" : "Publish product"}/>
             </section>
           </div>
+          <div className="mt-6 xl:hidden">
+            <div className="mb-4"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#9b7843]">{ar ? "معاينة المتجر" : "STOREFRONT PREVIEW"}</p><h3 className="mt-2 text-lg font-black">{ar ? "معاينة مباشرة للمنتج" : "Live product preview"}</h3></div>
+            <div className="mx-auto max-w-[340px] overflow-hidden rounded-[1.5rem] bg-[#171513] shadow-lg">
+              <div className="relative aspect-[4/5]">
+                {draft.imageUrl ? <img src={draft.imageUrl} alt={productName} className="h-full w-full object-cover"/> : <div className="flex h-full flex-col items-center justify-center text-[#c5a46d]/65"><Package size={38}/><span className="mt-3 text-[10px] font-bold tracking-[.2em]">VELORA</span></div>}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"/>
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white"><p className="text-[9px] font-bold tracking-wider text-[#f0d9ad]">{category ? (ar ? category.nameAr || category.name : category.name) : "VELORA"}</p><h4 className="mt-2 line-clamp-2 text-base font-extrabold">{productName}</h4><div className="mt-3 flex items-center justify-between"><span className="text-sm font-black">{money}</span><span className="text-[10px] font-bold">{draft.stockQuantity > 0 ? (ar ? "متوفر" : "In stock") : (ar ? "غير متوفر" : "Out of stock")}</span></div></div>
+                {draft.isFeatured && <span className="absolute end-3 top-3 rounded-full border border-[#e4c895]/80 bg-black/40 px-3 py-1 text-[9px] font-extrabold text-[#f0d9ad]">{ar ? "مميز" : "FEATURED"}</span>}
+              </div>
+              <div className="bg-white p-4"><p className="line-clamp-3 text-xs leading-6 text-black/55">{productDescription || (ar ? "سيظهر وصف المنتج هنا..." : "Product description will appear here...")}</p><p className="mt-3 text-[10px] text-black/40">{ar ? "رمز المنتج" : "SKU"}: {draft.sku || "—"}</p></div>
+            </div>
+          </div>
         </div>
       </section>
 
