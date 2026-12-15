@@ -15,5 +15,5 @@ export const metadata:Metadata={
  applicationName:"VELORA",keywords:["VELORA","perfume","fragrance","عطور","عطور فاخرة"]
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<StorefrontFooter/></LanguageProvider></body></html>;
+ return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<div className="hidden lg:block"><StorefrontFooter/></div></LanguageProvider></body></html>;
 }
