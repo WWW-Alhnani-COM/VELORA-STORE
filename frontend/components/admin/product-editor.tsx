@@ -21,10 +21,6 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
   const category = categories.find(item => item.id === draft.categoryId);
   const productName = ar ? draft.nameAr || draft.name || "اسم المنتج" : draft.name || "Product name";
   const productDescription = ar ? draft.descriptionAr || draft.description : draft.description;
-  const money = (() => {
-    try { return new Intl.NumberFormat(ar ? "ar" : "en", { style: "currency", currency: "SAR" }).format(Number(draft.basePrice) || 0); }
-    catch { return `${Number(draft.basePrice) || 0} SAR`; }
-  })();
   const variantsCount = draft.variantsText.split("\n").filter(line => line.split("|").length >= 5 && line.split("|")[0]?.trim()).length;
 
   return <div className="fixed bottom-0 start-0 end-0 top-[72px] z-20 flex min-w-0 flex-col border-s border-black/10 bg-[#f7f4ee] shadow-2xl lg:start-[258px]" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
@@ -114,7 +110,7 @@ export function ProductEditor({ ar, editing, draft, categories, busy, error, onC
                 <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-white/80">VELORA</p>
                 <p className="mt-1 text-[9px] font-bold tracking-wider text-[#f0d9ad]">{category ? (ar ? category.nameAr || category.name : category.name) : "VELORA"}</p>
                 <h4 className="mt-2 line-clamp-2 min-h-10 text-base font-extrabold leading-snug">{productName}</h4>
-                <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-black">{money}</span><span className="text-[10px] font-bold text-white/80">{draft.stockQuantity > 0 ? (ar ? "متوفر" : "In stock") : (ar ? "غير متوفر" : "Out of stock")}</span></div>
+                <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-black"><SaudiRiyalPrice value={draft.basePrice} ar={ar}/></span><span className="text-[10px] font-bold text-white/80">{draft.stockQuantity > 0 ? (ar ? "متوفر" : "In stock") : (ar ? "غير متوفر" : "Out of stock")}</span></div>
               </div>
               {draft.isFeatured && <span className="absolute end-3 top-3 rounded-full border border-[#e4c895]/80 bg-black/40 px-3 py-1 text-[9px] font-extrabold text-[#f0d9ad] backdrop-blur-sm">{ar ? "مميز" : "FEATURED"}</span>}
             </div>
