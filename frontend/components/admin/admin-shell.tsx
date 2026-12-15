@@ -61,7 +61,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <span className="min-w-0"><b className="block text-[17px] font-black tracking-[-.06em] text-white">VELORA</b><span className="mt-1 block text-[9px] font-bold uppercase tracking-[.2em] text-white/40">ADMIN WORKSPACE</span></span>
       </Link>
       <div className="px-5 pb-2 pt-7 text-[9px] font-black uppercase tracking-[.2em] text-white/35">{ar ? "إدارة المتجر" : "Store management"}</div>
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-3 [scrollbar-color:rgba(197,164,109,.45)_transparent] [scrollbar-width:thin]">
         {links.map(item => {
           const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
@@ -70,7 +70,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </Link>;
         })}
       </nav>
-      <div className="m-3 rounded-2xl border border-white/10 bg-white/[.04] p-4">
+      <div className="m-3 shrink-0 rounded-2xl border border-white/10 bg-white/[.04] p-4">
         <div className="flex items-center gap-2 text-white"><Boxes size={16}/><span className="text-[11px] font-bold">{ar ? "مساحة الإدارة" : "Admin workspace"}</span></div>
         <p className="mt-2 text-[10px] leading-5 text-white/40">{ar ? "واجهة مستقلة لإدارة عمليات المتجر." : "A dedicated workspace for store operations."}</p>
       </div>

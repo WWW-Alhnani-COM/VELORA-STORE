@@ -7,7 +7,7 @@ import { ImageUploader } from "../../../components/admin/image-uploader";
 
 const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 type Settings = { storeName: string; storeNameAr?: string | null; logoUrl?: string | null; heroImageUrl?: string | null; supportEmail?: string | null; supportPhone?: string | null; whatsAppNumber?: string | null; defaultCurrency: string; defaultShippingFee: number; freeShippingThreshold?: number | null; shippingNotice?: string | null; shippingNoticeAr?: string | null };
-const empty: Settings = { storeName: "VELORA", storeNameAr: "دار فيلورا للعطور", logoUrl: "", heroImageUrl: "", supportEmail: "", supportPhone: "", whatsAppNumber: "", defaultCurrency: "USD", defaultShippingFee: 0, freeShippingThreshold: null, shippingNotice: "", shippingNoticeAr: "" };
+const empty: Settings = { storeName: "VELORA", storeNameAr: "دار فيلورا للعطور", logoUrl: "", heroImageUrl: "", supportEmail: "", supportPhone: "", whatsAppNumber: "", defaultCurrency: "SAR", defaultShippingFee: 0, freeShippingThreshold: null, shippingNotice: "", shippingNoticeAr: "" };
 
 export default function AdminSettingsPage() {
   const { language } = useLanguage(); const ar = language === "ar";

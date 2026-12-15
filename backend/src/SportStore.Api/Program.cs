@@ -66,7 +66,7 @@ v1.MapGet("/storefront/config", async (SportStoreDbContext db, CancellationToken
     return Results.Ok(new {
         market = "global",
         supportedCurrencies = new[] { "USD", "EUR", "GBP", "SAR", "AED" },
-        defaultCurrency = settings?.DefaultCurrency ?? "USD",
+        defaultCurrency = settings?.DefaultCurrency ?? "SAR",
         storeName = settings?.StoreName ?? "VELORA",
         storeNameAr = settings?.StoreNameAr ?? "دار فيلورا للعطور",
         logoUrl = settings?.LogoUrl,
