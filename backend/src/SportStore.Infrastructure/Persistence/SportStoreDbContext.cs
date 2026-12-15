@@ -26,6 +26,7 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
     public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
     public DbSet<StoreNotification> StoreNotifications => Set<StoreNotification>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
+    public DbSet<SupportMessageReply> SupportMessageReplies => Set<SupportMessageReply>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,6 +48,8 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
             entity.ToTable("support_messages");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Name).HasMaxLength(180).IsRequired();
+            entity.HasIndex(x => x.CustomerId);
+            entity.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.SetNull);
             entity.Property(x => x.Email).HasMaxLength(254).IsRequired();
             entity.Property(x => x.Phone).HasMaxLength(40);
             entity.Property(x => x.OrderNumber).HasMaxLength(40);
@@ -55,6 +58,15 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
             entity.Property(x => x.Status).HasMaxLength(20).IsRequired();
             entity.HasIndex(x => new { x.Status, x.CreatedAt });
             entity.HasIndex(x => x.Email);
+        });
+        modelBuilder.Entity<SupportMessageReply>(entity =>
+        {
+            entity.ToTable("support_message_replies");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Sender).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.Message).HasMaxLength(5000).IsRequired();
+            entity.HasIndex(x => new { x.SupportMessageId, x.CreatedAt });
+            entity.HasOne<SupportMessage>().WithMany().HasForeignKey(x => x.SupportMessageId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<StoreNotification>(entity =>
         {
