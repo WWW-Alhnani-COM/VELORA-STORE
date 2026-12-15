@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "@fontsource-variable/inter/wght.css";
 import {LanguageProvider} from "../components/language-provider";
 import {StorefrontFooter} from "../components/storefront-footer";
+import {MobileBottomNavigation} from "../components/mobile-bottom-navigation";
 import "./globals.css";
 
 export const metadata:Metadata={
@@ -15,5 +16,5 @@ export const metadata:Metadata={
  applicationName:"VELORA",keywords:["VELORA","perfume","fragrance","عطور","عطور فاخرة"]
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<div className="hidden lg:block"><StorefrontFooter/></div></LanguageProvider></body></html>;
+ return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<div className="hidden lg:block"><StorefrontFooter/></div><MobileBottomNavigation/></LanguageProvider></body></html>;
 }
