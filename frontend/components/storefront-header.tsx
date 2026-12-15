@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
-import {Menu,X,ShoppingBag,UserRound,ClipboardList,Bell,Heart,MapPin,Headset,Package,FileText,House,Info,Mail,HelpCircle} from "lucide-react";
+import {Menu,X,ShoppingBag,UserRound,ClipboardList,Bell,Heart,MapPin,Headset,Package,FileText,House,Info,Mail,HelpCircle,type LucideIcon} from "lucide-react";
 import {useLanguage} from "./language-provider";
 import {cartCount} from "../lib/cart";
 import {customerRequest,getCustomerToken} from "../lib/customer-session";
@@ -31,7 +31,7 @@ export function StorefrontHeader(){
   if(getCustomerToken())customerRequest<CustomerNotification[]>("/api/v1/account/notifications").then(rows=>setUnread(rows.filter(row=>!row.isRead).length)).catch(()=>undefined);
   return()=>window.removeEventListener("velora-cart-updated",refreshCart);
  },[]);
- const links=[
+ const links:{href:string;label:string;icon:LucideIcon;count?:number}[]=[
   {href:"/",label:ar?"الرئيسية":"Home",icon:House},
   {href:"/products",label:ar?"مجموعة العطور":"The collection",icon:Package},
   ...categories.map(c=>({href:"/categories/"+c.slug,label:ar?c.nameAr||c.name:c.name,icon:Package})),
