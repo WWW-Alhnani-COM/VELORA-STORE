@@ -275,6 +275,10 @@ public sealed class SportStoreDbContext(DbContextOptions<SportStoreDbContext> op
             entity.Property(x => x.ImageUrl).HasMaxLength(2048);
             entity.Property(x => x.Currency).HasMaxLength(3).IsRequired();
             entity.Property(x => x.BasePrice).HasPrecision(18, 2);
+            entity.Property(x => x.OfferPrice).HasPrecision(18, 2);
+            entity.Property(x => x.OfferDiscountType).HasMaxLength(20);
+            entity.Property(x => x.OfferDiscountValue).HasPrecision(18, 2);
+            entity.HasIndex(x => new { x.IsOfferActive, x.OfferStartsAt, x.OfferEndsAt });
             entity.HasIndex(x => x.Slug).IsUnique();
             entity.HasIndex(x => x.Sku).IsUnique();
             entity.HasIndex(x => new { x.IsPublished, x.CreatedAt });
