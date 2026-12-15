@@ -163,10 +163,14 @@ v1.MapGet("/products", async (
         _ => query.OrderByDescending(x => x.IsFeatured).ThenByDescending(x => x.CreatedAt)
     };
     var total = await query.CountAsync(cancellationToken);
+    var now = DateTimeOffset.UtcNow;
     var items = await query.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize)
         .Select(x => new {
             x.Id, x.Name, x.NameAr, x.Brand, x.Slug, x.Sku, x.Description, x.DescriptionAr,
-            x.ImageUrl, x.BasePrice, x.Currency, x.StockQuantity, x.IsFeatured,
+            x.ImageUrl, x.BasePrice,
+            price = x.IsOfferActive && x.OfferPrice.HasValue && x.OfferStartsAt <= now && x.OfferEndsAt > now ? x.OfferPrice.Value : x.BasePrice,
+            x.OfferPrice, x.OfferDiscountType, x.OfferDiscountValue, x.OfferStartsAt, x.OfferEndsAt,
+            x.Currency, x.StockQuantity, x.IsFeatured,
             Images = db.ProductImages.Where(image => image.ProductId == x.Id).OrderBy(image => image.SortOrder).Select(image => image.Url).ToList(),
             Category = x.Category == null ? null : new { x.Category.Name, x.Category.NameAr, x.Category.Slug }
         }).ToListAsync(cancellationToken);
@@ -229,11 +233,15 @@ v1.MapGet("/storefront/offers", async (SportStoreDbContext db, CancellationToken
 
 v1.MapGet("/products/{slug}", async (string slug, SportStoreDbContext db, CancellationToken cancellationToken) =>
 {
+    var now = DateTimeOffset.UtcNow;
     var product = await db.Products.AsNoTracking()
         .Where(x => x.IsPublished && x.Slug == slug)
         .Select(x => new {
             x.Id, x.Name, x.NameAr, x.Brand, x.Slug, x.Sku, x.Description, x.DescriptionAr,
-            x.ImageUrl, x.BasePrice, x.Currency, x.StockQuantity, x.IsFeatured,
+            x.ImageUrl, x.BasePrice,
+            price = x.IsOfferActive && x.OfferPrice.HasValue && x.OfferStartsAt <= now && x.OfferEndsAt > now ? x.OfferPrice.Value : x.BasePrice,
+            x.OfferPrice, x.OfferDiscountType, x.OfferDiscountValue, x.OfferStartsAt, x.OfferEndsAt,
+            x.Currency, x.StockQuantity, x.IsFeatured,
             Images = db.ProductImages.Where(image => image.ProductId == x.Id).OrderBy(image => image.SortOrder).Select(image => image.Url).ToList(),
             Variants = db.ProductVariants.Where(variant => variant.ProductId == x.Id && variant.IsActive).OrderBy(variant => variant.Name)
                 .Select(variant => new { variant.Id, variant.Name, variant.NameAr, variant.Sku, variant.Price, variant.StockQuantity }).ToList(),
