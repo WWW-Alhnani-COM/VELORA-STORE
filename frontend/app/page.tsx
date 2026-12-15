@@ -42,7 +42,7 @@ export default function HomePage(){
    .filter(({card})=>card&&card.getBoundingClientRect().right>bounds.left+8&&card.getBoundingClientRect().left<bounds.right-8);
   if(visible.length){
    const startEdge=ar?bounds.right:bounds.left;
-   visible.sort((a,b)=>Math.abs((ar?b.card!.getBoundingClientRect().right:b.card!.getBoundingClientRect().left)-startEdge)-Math.abs((ar?a.card!.getBoundingClientRect().right:a.card!.getBoundingClientRect().left)-startEdge));
+   visible.sort((a,b)=>Math.abs((ar?a.card!.getBoundingClientRect().right:a.card!.getBoundingClientRect().left)-startEdge)-Math.abs((ar?b.card!.getBoundingClientRect().right:b.card!.getBoundingClientRect().left)-startEdge));
    setActiveCollectionIndex(visible[0].index);
   }
 
