@@ -8,7 +8,7 @@ import { BadgePercent, Check, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-
 const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 type Offer = { id:string; name:string; nameAr?:string|null; slug:string; imageUrl?:string|null; basePrice:number; offerPrice:number|null; offerDiscountType:string|null; offerDiscountValue:number|null; offerStartsAt:string|null; offerEndsAt:string|null; isOfferActive:boolean; hasVariants:boolean };
 type Product = { id:string; name:string; nameAr?:string|null; basePrice:number; variants?:{id:string}[] };
-const toLocal=(value:string|null)=>value?new Date(value).toISOString().slice(0,16):"";
+const toLocal=(value:string|null)=>{if(!value)return "";const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 export default function AdminOffersPage(){
  const {language}=useLanguage();const ar=language==="ar";
  const [key,setKey]=useState("");const [rows,setRows]=useState<Offer[]>([]);const [products,setProducts]=useState<Product[]>([]);
