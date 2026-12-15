@@ -189,6 +189,23 @@ v1.MapGet("/products/{slug}", async (string slug, SportStoreDbContext db, Cancel
     return product is null ? Results.NotFound() : Results.Ok(product);
 }).WithName("GetProductBySlug");
 
+v1.MapPost("/support/messages", async (SupportMessageRequest request, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var name = request.Name?.Trim() ?? "";
+    var email = request.Email?.Trim() ?? "";
+    var subject = request.Subject?.Trim() ?? "";
+    var message = request.Message?.Trim() ?? "";
+    if (name.Length is < 2 or > 180 ||
+        !System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^\s@]+@[^\s@]+\.[^\s@]+$") || email.Length > 254 ||
+        subject.Length is < 3 or > 160 || message.Length is < 10 or > 5000 ||
+        request.Phone?.Length > 40 || request.OrderNumber?.Length > 40)
+        return Results.BadRequest(new { message = "Please provide valid contact details and a message." });
+    var ticket = new SportStore.Domain.Operations.SupportMessage(name, email, request.Phone, request.OrderNumber, subject, message);
+    db.SupportMessages.Add(ticket);
+    await db.SaveChangesAsync(ct);
+    return Results.Created("/api/v1/support/messages", new { ticket.Id, ticket.CreatedAt });
+}).WithName("CreateSupportMessage");
+
 // Admin catalog endpoints are disabled until a strong API key is configured on the API host.
 var admin = v1.MapGroup("/admin");
 admin.AddEndpointFilter(async (context, next) =>
@@ -230,6 +247,27 @@ admin.AddEndpointFilter(async (context, next) =>
 });
 
 admin.MapImageKitUploads();
+
+admin.MapGet("/support/messages", async (string? status, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var query = db.SupportMessages.AsNoTracking().AsQueryable();
+    if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
+    return Results.Ok(await query.OrderByDescending(x => x.CreatedAt)
+        .Select(x => new { x.Id, x.Name, x.Email, x.Phone, x.OrderNumber, x.Subject, x.Message, x.Status, x.CreatedAt, x.UpdatedAt })
+        .ToListAsync(ct));
+});
+
+admin.MapPut("/support/messages/{id:guid}/status", async (Guid id, SupportMessageStatusRequest request, SportStoreDbContext db, CancellationToken ct) =>
+{
+    var allowed = new[] { "New", "InProgress", "Resolved", "Closed" };
+    if (!allowed.Contains(request.Status, StringComparer.Ordinal))
+        return Results.BadRequest(new { message = "Unsupported support message status." });
+    var ticket = await db.SupportMessages.SingleOrDefaultAsync(x => x.Id == id, ct);
+    if (ticket is null) return Results.NotFound();
+    ticket.UpdateStatus(request.Status);
+    await db.SaveChangesAsync(ct);
+    return Results.NoContent();
+});
 
 admin.MapGet("/coupons", async (SportStoreDbContext db, CancellationToken ct) =>
     Results.Ok(await db.DiscountCoupons.AsNoTracking().OrderByDescending(x => x.Id)
@@ -746,6 +784,8 @@ static Dictionary<string, string[]>? ValidateProduct(ProductWriteRequest request
 }
 
 public sealed record AdminLoginRequest(string Email, string Password);
+public sealed record SupportMessageRequest(string Name, string Email, string? Phone, string? OrderNumber, string Subject, string Message);
+public sealed record SupportMessageStatusRequest(string Status);
 public sealed record AdminNotificationRequest(string Title, string? TitleAr, string Message, string? MessageAr, string? Type = "Info");
 
 public sealed record ProductWriteRequest(
