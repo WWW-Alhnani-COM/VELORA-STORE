@@ -67,7 +67,7 @@ export default function AdminProductsPage() {
       const url = editing ? `${API}/api/v1/admin/products/${editing}` : `${API}/api/v1/admin/products`;
       const response = await adminFetch(url, { method: editing ? "PUT" : "POST", headers, body: JSON.stringify({ ...draft, categoryId: draft.categoryId || null, galleryImageUrls: draft.galleryImageUrlsText.split("\n").map(x => x.trim()).filter(Boolean), variants: draft.variantsText.split("\n").map(line => line.split("|").map(x => x.trim())).filter(parts => parts.length >= 5 && parts[0] && parts[2]).map(parts => ({ name: parts[0], nameAr: parts[1] || null, sku: parts[2], price: Number(parts[3]), stockQuantity: Number(parts[4]), isActive: true })) }) });
       if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || (ar ? "تعذر حفظ المنتج." : "Could not save product.")); }
-      setNotice(ar ? "تم حفظ المنتج." : "Product saved."); startNew(); await load();
+      setEditing(null); setCreateOpen(false); setDraft(emptyDraft); setError(""); await load(); setNotice(ar ? "تم حفظ المنتج." : "Product saved.");
     } catch (e) { setError(e instanceof Error ? e.message : "Save failed"); }
     finally { setBusy(false); }
   }
