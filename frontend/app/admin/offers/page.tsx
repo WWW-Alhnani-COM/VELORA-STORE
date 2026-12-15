@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminFetch, getAdminSession } from "../../../lib/admin-session";
 import { useLanguage } from "../../../components/language-provider";
-import { BadgePercent, CalendarClock, Check, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
-import { SaudiRiyalPrice } from "../../../components/saudi-riyal-price";
+import { BadgePercent, Check, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\\/$/, "");
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 type Offer = { id:string; name:string; nameAr?:string|null; slug:string; imageUrl?:string|null; basePrice:number; offerPrice:number|null; offerDiscountType:string|null; offerDiscountValue:number|null; offerStartsAt:string|null; offerEndsAt:string|null; isOfferActive:boolean; hasVariants:boolean };
 type Product = { id:string; name:string; nameAr?:string|null; basePrice:number; variants?:{id:string}[] };
 const toLocal=(value:string|null)=>value?new Date(value).toISOString().slice(0,16):"";
