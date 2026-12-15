@@ -53,7 +53,12 @@ export default function HomePage(){
    {banners[0].imageUrl&&<picture><source media="(max-width:640px)" srcSet={banners[0].mobileImageUrl||banners[0].imageUrl}/><img src={banners[0].imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55"/></picture>}
    <a href={banners[0].linkUrl||"/products"} className="relative z-10 flex min-h-[150px] flex-col justify-center gap-2 px-7 py-8 sm:min-h-[190px] sm:px-12"><h2 className="max-w-3xl text-2xl font-medium sm:text-4xl">{ar?banners[0].titleAr||banners[0].title:banners[0].title}</h2>{(banners[0].subtitle||banners[0].subtitleAr)&&<p className="max-w-2xl text-sm text-white/75">{ar?banners[0].subtitleAr||banners[0].subtitle:banners[0].subtitle}</p>}</a>
   </section>}
-  <section className="velora-hero relative mx-auto grid min-h-[660px] max-w-[1440px] items-center gap-10 overflow-hidden px-6 py-16 text-[#f5f1e9] sm:px-10 lg:min-h-[730px] lg:grid-cols-[1.1fr_.9fr] lg:px-16">
+  <section className="velora-hero relative mx-auto flex min-h-[660px] max-w-[1440px] items-center overflow-hidden px-6 py-16 text-[#f5f1e9] sm:px-10 lg:min-h-[730px] lg:px-16">
+   <div className="absolute inset-0" aria-hidden="true">
+    <img src="/images/velora-hero.webp" alt="" fetchPriority="high" className="h-full w-full object-cover object-center"/>
+    <div className="absolute inset-0 bg-gradient-to-r from-[#11100f]/95 via-[#11100f]/75 to-[#11100f]/15"/>
+    <div className="absolute inset-0 bg-gradient-to-t from-[#11100f]/55 via-transparent to-[#11100f]/20"/>
+   </div>
    <div className="relative z-10 max-w-[680px]">
     <div className="mb-7 inline-flex items-center gap-3 text-[9px] uppercase tracking-[.32em] text-[#d8bd91]"><span className="h-px w-9 bg-[#c5a46d]"/>{text("THE ART OF FRAGRANCE","فن العطر")}</div>
     <h1 className="max-w-[700px] text-[clamp(3.6rem,8.5vw,7.7rem)] font-light leading-[.98] tracking-[-.065em]">{ar?<>لكل عطر<br/>حكاية، ولكل<br/><span className="text-[#d8bd91]">حضور.</span></>:<>A scent.<br/>A story.<br/><span className="text-[#d8bd91]">A signature.</span></>}</h1>
@@ -62,11 +67,6 @@ export default function HomePage(){
      <Link href="/products" className="inline-flex items-center gap-4 border border-[#c5a46d] bg-[#c5a46d] px-6 py-4 text-[10px] font-semibold tracking-[.16em] text-[#17130f] transition hover:bg-[#e0c99f]">{text("EXPLORE THE COLLECTION","اكتشف المجموعة")} <ArrowUpLeft size={15}/></Link>
      <Link href="/categories" className="text-[10px] font-medium tracking-[.16em] text-white/70 hover:text-[#d8bd91]">{text("BROWSE CATEGORIES","تصفح التصنيفات")}</Link>
     </div>
-   </div>
-   <div className="relative flex min-h-[390px] items-center justify-center">
-    <div className="absolute h-[360px] w-[360px] rounded-full border border-[#c5a46d]/20 sm:h-[450px] sm:w-[450px]"/><div className="absolute h-[290px] w-[290px] rounded-full border border-[#c5a46d]/15 sm:h-[370px] sm:w-[370px]"/>
-    <div className="velora-bottle z-10"><span className="absolute inset-x-0 bottom-[13%] text-center text-[8px] tracking-[.3em] text-[#e8d6b5]/65">EAU DE PARFUM</span></div>
-    <span className="absolute bottom-3 right-2 text-[8px] tracking-[.28em] text-[#c5a46d]/70">NO. 01 / VELORA</span>
    </div>
    <div className="absolute bottom-7 left-8 hidden items-center gap-3 text-[9px] tracking-[.2em] text-white/35 lg:flex"><ArrowDown size={13}/>{text("DISCOVER THE HOUSE","اكتشف عالم VELORA")}</div>
   </section>
