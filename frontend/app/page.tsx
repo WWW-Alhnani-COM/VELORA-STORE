@@ -15,22 +15,40 @@ type Banner = { id:string; title:string; titleAr?:string|null; subtitle?:string|
 export default function HomePage(){
  const {language}=useLanguage(); const ar=language==="ar";
  const [categories,setCategories]=useState<Category[]>([]); const [featured,setFeatured]=useState<Product[]>([]);
- const [banners,setBanners]=useState<Banner[]>([]); const [catalogError,setCatalogError]=useState(false);
+ const [banners,setBanners]=useState<Banner[]>([]); const [requestErrors,setRequestErrors]=useState<string[]>([]);
  useEffect(()=>{
-  if(!API){setCatalogError(true);return;}
   const controller=new AbortController();
-  Promise.all([
-   fetch(API+"/api/v1/categories",{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("categories");return await r.json() as Category[]}),
-   fetch(API+"/api/v1/products?sort=featured&page=1&pageSize=8",{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("products");return await r.json() as ProductResponse}),
-   fetch(API+"/api/v1/storefront/banners",{signal:controller.signal,cache:"no-store"}).then(async r=>r.ok?await r.json() as Banner[]:[]),
-  ]).then(([c,p,b])=>{setCategories(c);setFeatured(p.items||[]);setBanners(b||[])}).catch(e=>{if(e instanceof Error&&e.name!=="AbortError")setCatalogError(true)});
+  if(!API){
+   setRequestErrors(["API base URL: NEXT_PUBLIC_API_BASE_URL is empty"]);
+   console.error("[VELORA storefront] API base URL is missing");
+   return()=>controller.abort();
+  }
+  const load=async <T,>(label:string,url:string,apply:(data:T)=>void)=>{
+   try{
+    const response=await fetch(url,{signal:controller.signal,cache:"no-store"});
+    if(!response.ok)throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+    const data=await response.json() as T;
+    if(!controller.signal.aborted)apply(data);
+   }catch(error){
+    if(controller.signal.aborted)return;
+    const detail=error instanceof Error?error.message:String(error);
+    console.error(`[VELORA storefront] ${label} request failed`,{url,error});
+    setRequestErrors(current=>[...current,`${label}: ${detail}`]);
+   }
+  };
+  setRequestErrors([]);
+  void Promise.all([
+   load<Category[]>("categories",API+"/api/v1/categories",data=>setCategories(data)),
+   load<ProductResponse>("products",API+"/api/v1/products?sort=featured&page=1&pageSize=8",data=>setFeatured(data.items||[])),
+   load<Banner[]>("banners",API+"/api/v1/storefront/banners",data=>setBanners(data||[])),
+  ]);
   return()=>controller.abort();
  },[]);
  const text=(en:string,arText:string)=>ar?arText:en;
  return <main id="top" className="overflow-hidden bg-[#fbf9f5] text-[#17130f]">
   <div className="bg-[#17130f] px-4 py-2.5 text-center text-[9px] font-medium tracking-[.2em] text-[#d8bd91] sm:text-[10px]">{text("A considered collection of fine fragrances","مجموعة مختارة من العطور الراقية")}</div>
   <StorefrontHeader/>
-  {catalogError&&<div role="alert" className="mx-auto mt-4 max-w-[1440px] px-5 text-sm text-[#9a4b3b]">{text("The live catalog is not connected yet. Configure NEXT_PUBLIC_API_BASE_URL for the VELORA API.","كتالوج المتجر غير متصل حالياً. يرجى ضبط رابط واجهة VELORA البرمجية.")}</div>}
+  {requestErrors.length>0&&<div role="alert" className="mx-auto mt-4 max-w-[1440px] px-5 text-sm text-[#9a4b3b]"><p>{text("Some storefront data could not be loaded:","تعذر تحميل بعض بيانات المتجر:")}</p><ul className="mt-1 list-inside list-disc">{requestErrors.map((error,index)=><li key={index}>{error}</li>)}</ul></div>}
   {banners[0]&&<section className="relative mx-auto mt-5 max-w-[1440px] overflow-hidden rounded-2xl bg-[#17130f] text-white">
    {banners[0].imageUrl&&<picture><source media="(max-width:640px)" srcSet={banners[0].mobileImageUrl||banners[0].imageUrl}/><img src={banners[0].imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55"/></picture>}
    <a href={banners[0].linkUrl||"/products"} className="relative z-10 flex min-h-[150px] flex-col justify-center gap-2 px-7 py-8 sm:min-h-[190px] sm:px-12"><h2 className="max-w-3xl text-2xl font-medium sm:text-4xl">{ar?banners[0].titleAr||banners[0].title:banners[0].title}</h2>{(banners[0].subtitle||banners[0].subtitleAr)&&<p className="max-w-2xl text-sm text-white/75">{ar?banners[0].subtitleAr||banners[0].subtitle:banners[0].subtitle}</p>}</a>
