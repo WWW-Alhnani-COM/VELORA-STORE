@@ -4,7 +4,7 @@ import { adminFetch, getAdminSession } from "../../lib/admin-session";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../components/language-provider";
 import { ProductEditor } from "../../components/admin/product-editor";
-import { Check, LockKeyhole, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { Check, LockKeyhole, Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 
 type Category = { id: string; name: string; nameAr?: string | null; slug: string; isActive: boolean };
 type Product = {
@@ -94,6 +94,7 @@ export default function AdminProductsPage() {
       draft={draft}
       categories={categories}
       busy={busy}
+      error={error}
       onChange={change}
       onClose={startNew}
       onSave={save}
