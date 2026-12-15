@@ -46,7 +46,7 @@ public static class ImageKitUploadEndpoints
             fileContent.Headers.ContentType = new MediaTypeHeaderValue(detectedType.Value.ContentType);
             form.Add(fileContent, "file", safeName);
             form.Add(new StringContent(safeName), "fileName");
-            form.Add(new StringContent("/sport-store/" + folder.ToLowerInvariant()), "folder");
+            form.Add(new StringContent("/velora/" + folder.ToLowerInvariant()), "folder");
             form.Add(new StringContent("true"), "useUniqueFileName");
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "https://upload.imagekit.io/api/v1/files/upload")
