@@ -73,6 +73,7 @@ public sealed class Product
         Description = description.Trim();
         DescriptionAr = string.IsNullOrWhiteSpace(descriptionAr) ? null : descriptionAr.Trim();
         ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
+        if (BasePrice != basePrice && OfferPrice.HasValue) ClearOffer();
         BasePrice = basePrice;
         Currency = currency.Trim().ToUpperInvariant();
         StockQuantity = stockQuantity;
