@@ -13,3 +13,47 @@ html[lang="ar"] .velora-wordmark,html[lang="ar"] .font-mono{font-family:var(--fo
 .velora-product-placeholder{background:radial-gradient(ellipse at 50% 40%,#77736c 0,#34312d 68%,#17130f 100%)}.velora-product-card{border:1px solid rgba(197,164,109,.35);background:#17130f;box-shadow:0 12px 32px rgba(20,15,10,.12);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}.velora-product-card:hover{transform:translateY(-4px);border-color:rgba(216,189,145,.8);box-shadow:0 20px 42px rgba(20,15,10,.2)}.velora-product-card:focus-visible{outline:3px solid rgba(197,164,109,.85);outline-offset:4px}
 .velora-admin-shell{color:#11100f}.velora-admin-content>main>header{display:none!important}body:has(.velora-admin-shell) footer{display:none!important}.velora-admin-content>main{min-height:calc(100vh - 72px)!important}@media(max-width:1023px){.velora-admin-content{padding-inline-start:0}}body:has(.admin-login-screen) footer{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Responsive collection carousel: desktop collection grid stays unchanged. */
+.velora-collections-section .velora-collection-heading{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+.velora-collections-section[data-revealed="true"] .velora-collection-heading{opacity:1;transform:translateY(0)}
+.velora-collection-card{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease,border-color .35s ease,box-shadow .35s ease}
+.velora-collections-section[data-revealed="true"] .velora-collection-card{opacity:1;transform:translateY(0)}
+.velora-collection-arrow{display:inline-flex;width:30px;height:30px;flex:0 0 auto;align-items:center;justify-content:center;border:1px solid rgba(197,164,109,.62);border-radius:9999px;background:rgba(23,19,15,.88);color:#e8d6b5;box-shadow:0 3px 12px rgba(0,0,0,.22);backdrop-filter:blur(8px);transition:background .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+.velora-collection-arrow:not(:disabled):hover{border-color:#c5a46d;background:#c5a46d;color:#17130f}
+.velora-collection-arrow:disabled{cursor:not-allowed;opacity:.28}
+.velora-collection-arrow:focus-visible{outline:3px solid rgba(197,164,109,.75);outline-offset:3px}
+@media(max-width:1023px){
+ .velora-collection-carousel{width:calc(100% + 2.5rem);margin-inline:-1.25rem}
+ .velora-collection-track{display:flex;gap:10px;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 14px;scroll-padding-inline:0;touch-action:pan-x;direction:rtl;mask-image:linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 3%,#000 97%,transparent 100%)}
+ html[dir="ltr"] .velora-collection-track{direction:ltr}
+ .velora-collection-track::-webkit-scrollbar{display:none}
+ .velora-collection-track{padding-inline:10px;scroll-padding-inline:10px;mask-image:linear-gradient(to right,transparent 0%,#000 2%,#000 98%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 2%,#000 98%,transparent 100%)}
+ .velora-collection-card{width:clamp(100px,30vw,118px);min-width:clamp(100px,30vw,118px);min-height:139px;height:139px;flex:0 0 auto;scroll-snap-align:start;border-radius:.8rem;padding:9px}
+ .velora-collection-card h3{font-size:.82rem;line-height:1.3}
+ .velora-collection-card p{margin-top:4px;font-size:7px;line-height:1.45}
+ .velora-collection-link-icon{width:22px;height:22px}
+ .velora-collection-arrow-prev{inset-inline-start:8px}
+ .velora-collection-arrow-next{inset-inline-end:8px}
+}
+@media(min-width:640px) and (max-width:1023px){
+ .velora-collection-carousel{width:calc(100% + 4rem);margin-inline:-2rem}
+ .velora-collection-track{gap:12px}
+ .velora-collection-track{padding-inline:12px;scroll-padding-inline:12px}
+ .velora-collection-card{width:clamp(119px,17.5vw,137px);min-width:clamp(119px,17.5vw,137px);height:157px;min-height:157px;padding:10px}
+ .velora-collection-card h3{font-size:1.1rem}
+ .velora-collection-card p{font-size:10px}
+}
+@media(min-width:1024px){
+ .velora-collection-track{display:grid}
+ .velora-collection-card{opacity:0;transform:translateY(22px)}
+ .velora-collections-section[data-revealed="true"] .velora-collection-card{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .velora-collections-section .velora-collection-heading,.velora-collection-card{opacity:1;transform:none;transition:none}
+}
+body :is([role="alert"],[role="status"]){position:fixed!important;top:calc(14px + env(safe-area-inset-top))!important;left:50%!important;right:auto!important;z-index:1200!important;width:min(92vw,560px)!important;max-width:560px!important;margin:0!important;padding:14px 18px!important;border:1px solid rgba(197,164,109,.55)!important;border-radius:14px!important;background:rgba(255,255,255,.98)!important;box-shadow:0 16px 48px rgba(23,19,15,.2)!important;backdrop-filter:blur(14px);transform:translateX(-50%)!important;animation:velora-alert-enter .28s ease-out both}
+body [role="alert"]{border-color:rgba(185,76,61,.3)!important;color:#9f2f25!important;font-size:13px;line-height:1.65}
+body [role="status"]{top:calc(78px + env(safe-area-inset-top))!important;border-color:rgba(57,132,91,.35)!important;color:#276749!important;font-size:13px;line-height:1.65}
+@keyframes velora-alert-enter{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){body :is([role="alert"],[role="status"]){animation:none}}

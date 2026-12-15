@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowUpLeft, ArrowDown, Sparkles, ShieldCheck, Gift, Flower2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpLeft, ArrowDown, ArrowLeft, ArrowRight, Sparkles, ShieldCheck, Gift, Flower2 } from "lucide-react";
 import { StorefrontHeader } from "../components/storefront-header";
 import { useLanguage } from "../components/language-provider";
 import { SaudiRiyalPrice } from "../components/saudi-riyal-price";
@@ -17,6 +17,42 @@ export default function HomePage(){
  const {language}=useLanguage(); const ar=language==="ar";
  const [categories,setCategories]=useState<Category[]>([]); const [featured,setFeatured]=useState<Product[]>([]);
  const [banners,setBanners]=useState<Banner[]>([]); const [requestErrors,setRequestErrors]=useState<string[]>([]);
+ const collectionsRef=useRef<HTMLElement|null>(null);
+ const collectionTrackRef=useRef<HTMLDivElement|null>(null);
+ const collectionCardsRef=useRef<(HTMLAnchorElement|null)[]>([]);
+ const [collectionsVisible,setCollectionsVisible]=useState(false);
+ const [activeCollectionIndex,setActiveCollectionIndex]=useState(0);
+ const collectionCount=categories.length?Math.min(categories.length,8):4;
+
+ useEffect(()=>{
+  const section=collectionsRef.current;
+  if(!section)return;
+  if(!("IntersectionObserver" in window)){setCollectionsVisible(true);return;}
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){setCollectionsVisible(true);observer.disconnect();}
+  },{threshold:0.12,rootMargin:"0px 0px -5% 0px"});
+  observer.observe(section);
+  return()=>observer.disconnect();
+ },[]);
+ const updateCollectionPosition=()=>{
+  const track=collectionTrackRef.current;
+  if(!track)return;
+  const bounds=track.getBoundingClientRect();
+  const visible=collectionCardsRef.current
+   .map((card,index)=>({card,index}))
+   .filter(({card})=>card&&card.getBoundingClientRect().right>bounds.left+8&&card.getBoundingClientRect().left<bounds.right-8);
+  if(visible.length){
+   const startEdge=ar?bounds.right:bounds.left;
+   visible.sort((a,b)=>Math.abs((ar?a.card!.getBoundingClientRect().right:a.card!.getBoundingClientRect().left)-startEdge)-Math.abs((ar?b.card!.getBoundingClientRect().right:b.card!.getBoundingClientRect().left)-startEdge));
+   setActiveCollectionIndex(visible[0].index);
+  }
+
+ };
+ const moveCollection=(step:number)=>{
+  const next=Math.max(0,Math.min(collectionCount-1,activeCollectionIndex+step));
+  collectionCardsRef.current[next]?.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});
+  setActiveCollectionIndex(next);
+ };
  useEffect(()=>{
   const controller=new AbortController();
   if(!API){
@@ -71,12 +107,17 @@ export default function HomePage(){
    </div>
    <div className="absolute bottom-7 left-8 hidden items-center gap-3 text-[9px] tracking-[.2em] text-white/35 lg:flex"><ArrowDown size={13}/>{text("DISCOVER THE HOUSE","اكتشف عالم VELORA")}</div>
   </section>
-  <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto max-w-[1440px]">
-   <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[9px] font-semibold tracking-[.28em] text-[#9b7843]">{text("FIND YOUR NOTES / 01","اكتشف نفحاتك / 01")}</p><h2 className="mt-4 text-4xl font-light tracking-[-.06em] sm:text-6xl">{text("Explore by collection","تسوق حسب المجموعة")}</h2></div><p className="max-w-[300px] text-xs leading-7 text-[#8a8175]">{text("From warm oriental depth to fresh modern blends, find the fragrance family that speaks to you.","من عمق العطور الشرقية إلى الانتعاش العصري، اكتشف العائلة العطرية الأقرب إليك.")}</p></div>
-   <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{categories.length?categories.slice(0,8).map((item,i)=><Link key={item.id} href={"/categories/"+item.slug} className="velora-category-card group relative isolate flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:min-h-[370px] sm:p-6"><img src={item.imageUrl||"/images/categories/"+item.slug+".webp"} alt={ar?item.nameAr||item.name:item.name} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/><span className="velora-category-overlay absolute inset-0" aria-hidden="true"/><span className="relative z-10 self-start text-[10px] font-bold tracking-[.18em] text-white drop-shadow-md">{String(i+1).padStart(2,"0")} / VELORA</span><div className="relative z-10 mt-auto flex items-end justify-between gap-3 text-white"><div className="min-w-0"><h3 className="text-xl font-extrabold leading-tight drop-shadow-md sm:text-2xl">{ar?item.nameAr||item.name:item.name}</h3><p className="mt-2 line-clamp-2 text-[11px] font-bold leading-[1.8] text-white/90 drop-shadow-md sm:text-xs">{ar?item.descriptionAr||item.description||"":item.description||""}</p></div><span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white transition group-hover:bg-[#c5a46d] group-hover:text-[#17130f]"><ArrowUpLeft size={18}/></span></div></Link>):<>{[[text("For Her","نسائي"),"01"],[text("For Him","رجالي"),"02"],[text("Unisex","يونيسكس"),"03"],[text("Oriental","شرقي"),"04"]].map(([label,n])=><Link key={n} href="/categories" className="velora-category-card flex min-h-[220px] flex-col justify-between p-6"><span className="text-[9px] tracking-[.2em] text-[#9b7843]">{n} / VELORA</span><span className="text-3xl font-light">{label}</span><span className="text-[9px] tracking-[.18em] text-[#8a8175]">{text("DISCOVER","اكتشف")}</span></Link>)}</>}
+  <section ref={collectionsRef} data-revealed={collectionsVisible} className="velora-collections-section px-5 pt-6 pb-0 sm:px-8 sm:pt-8 lg:px-12 lg:py-28"><div className="mx-auto max-w-[1440px]">
+   <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div className="velora-collection-heading"><p className="hidden text-[9px] font-semibold tracking-[.28em] text-[#9b7843] lg:block">{text("FIND YOUR NOTES / 01","اكتشف نفحاتك / 01")}</p><h2 className="mt-0 text-2xl font-light tracking-[-.06em] sm:text-3xl lg:mt-4 lg:text-6xl">{text("Explore by collection","تسوق حسب المجموعة")}</h2></div><p className="hidden max-w-[300px] text-xs leading-7 text-[#8a8175] lg:block">{text("From warm oriental depth to fresh modern blends, find the fragrance family that speaks to you.","من عمق العطور الشرقية إلى الانتعاش العصري، اكتشف العائلة العطرية الأقرب إليك.")}</p></div>
+   <div className="velora-collection-carousel relative mt-4 sm:mt-5 lg:mt-7">
+    <button type="button" onClick={()=>moveCollection(-1)} disabled={activeCollectionIndex===0} aria-label={text("Previous collection","المجموعة السابقة")} className="velora-collection-arrow velora-collection-arrow-prev absolute start-2 top-1/2 z-20 -translate-y-1/2 lg:hidden">{ar?<ArrowRight size={14}/>:<ArrowLeft size={14}/>}</button>
+    <button type="button" onClick={()=>moveCollection(1)} disabled={activeCollectionIndex>=collectionCount-1} aria-label={text("Next collection","المجموعة التالية")} className="velora-collection-arrow velora-collection-arrow-next absolute end-2 top-1/2 z-20 -translate-y-1/2 lg:hidden">{ar?<ArrowLeft size={14}/>:<ArrowRight size={14}/>}</button>
+    <div ref={collectionTrackRef} onScroll={updateCollectionPosition} className="velora-collection-track grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={text("Shop by collection","تسوق حسب المجموعة")}>
+    {categories.length?categories.slice(0,8).map((item,i)=><Link ref={node=>{collectionCardsRef.current[i]=node;}} key={item.id} href={"/categories/"+item.slug} style={{transitionDelay:collectionsVisible?`${Math.min(i,7)*65}ms`:"0ms"}} className="velora-category-card velora-collection-card group relative isolate flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:min-h-[370px] sm:p-6"><img src={item.imageUrl||"/images/categories/"+item.slug+".webp"} alt={ar?item.nameAr||item.name:item.name} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/><span className="velora-category-overlay absolute inset-0" aria-hidden="true"/><span className="relative z-10 self-start text-[10px] font-bold tracking-[.18em] text-white drop-shadow-md">{String(i+1).padStart(2,"0")} / VELORA</span><div className="relative z-10 mt-auto flex items-end justify-between gap-3 text-white"><div className="min-w-0"><h3 className="text-xl font-extrabold leading-tight drop-shadow-md sm:text-2xl">{ar?item.nameAr||item.name:item.name}</h3><p className="mt-2 line-clamp-2 text-[11px] font-bold leading-[1.8] text-white/90 drop-shadow-md sm:text-xs">{ar?item.descriptionAr||item.description||"":item.description||""}</p></div><span aria-hidden="true" className="velora-collection-link-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white transition group-hover:bg-[#c5a46d] group-hover:text-[#17130f]"><ArrowUpLeft size={18}/></span></div></Link>):<>{[[text("For Her","نسائي"),"01"],[text("For Him","رجالي"),"02"],[text("Unisex","يونيسكس"),"03"],[text("Oriental","شرقي"),"04"]].map(([label,n],i)=><Link key={n} ref={node=>{collectionCardsRef.current[i]=node;}} href="/categories" className="velora-category-card velora-collection-card flex min-h-[220px] flex-col justify-between p-6"><span className="text-[9px] tracking-[.2em] text-[#9b7843]">{n} / VELORA</span><span className="text-3xl font-light">{label}</span><span className="text-[9px] tracking-[.18em] text-[#8a8175]">{text("DISCOVER","اكتشف")}</span></Link>)}</>}
+    </div>
    </div>
   </div></section>
-  <section className="bg-[#f1ece3] px-5 py-20 sm:px-8 lg:px-12 lg:py-24"><div className="mx-auto max-w-[1440px]">
+  <section className="bg-[#f1ece3] px-5 pt-0 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:py-24"><div className="mx-auto max-w-[1440px]">
    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[9px] font-semibold tracking-[.28em] text-[#9b7843]">{text("THE EDIT / 02","مختاراتنا / 02")}</p><h2 className="mt-4 text-4xl font-light tracking-[-.06em] sm:text-6xl">{text("Selected for you","اختيارات VELORA")}</h2></div><Link href="/products" className="text-[10px] font-semibold tracking-[.18em] text-[#8a6840]">{text("VIEW ALL FRAGRANCES","عرض جميع العطور")} ↗</Link></div>
    {featured.length?<div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">{featured.map((p,index)=><Link key={p.id} href={"/products/"+p.slug} className="velora-product-card group relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[1.5rem] sm:min-h-[370px]"><div className="absolute inset-0">{p.imageUrl?<img src={p.imageUrl} alt={ar?p.nameAr||p.name:p.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="velora-product-placeholder flex h-full w-full items-center justify-center"><div className="velora-bottle scale-[.42]"/></div>}</div><span className="velora-category-overlay absolute inset-0" aria-hidden="true"/><span className="relative z-10 self-start px-4 pt-4 text-[9px] font-bold tracking-[.16em] text-white drop-shadow-md sm:px-5 sm:pt-5">{String(index+1).padStart(2,"0")} / VELORA</span><div className="relative z-10 mt-auto p-4 text-white sm:p-5"><p className="text-[9px] font-bold uppercase tracking-[.16em] text-white/80 drop-shadow-md">{p.category?(ar?p.category.nameAr||p.category.name:p.category.name):"VELORA"}</p><h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-extrabold leading-snug drop-shadow-md">{ar?p.nameAr||p.name:p.name}</h3><div className="mt-3 flex items-center justify-between gap-2"><p className="text-sm font-black drop-shadow-md"><SaudiRiyalPrice value={p.basePrice} ar={ar}/></p><p className="text-[9px] font-bold text-white/85 drop-shadow-md">{p.stockQuantity>0?text("Available","متوفر"):text("Out of stock","غير متوفر")}</p></div></div></Link>)}</div>:<p className="mt-8 bg-[#fbf9f5] p-8 text-center text-sm text-[#8a8175]">{text("Featured fragrances will appear here once products are published in the VELORA admin.","ستظهر العطور المميزة هنا بعد إضافتها ونشرها من لوحة إدارة VELORA.")}</p>}
   </div></section>
