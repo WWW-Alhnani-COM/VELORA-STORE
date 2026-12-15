@@ -11,12 +11,12 @@ type Draft = {
   isPublished: boolean; categoryId?: string | null; galleryImageUrlsText: string; variantsText: string;
 };
 type Props = {
-  ar: boolean; editing: boolean; draft: Draft; categories: Category[]; busy: boolean;
+  ar: boolean; editing: boolean; draft: Draft; categories: Category[]; busy: boolean; error: string;
   onChange: <K extends keyof Draft>(field: K, value: Draft[K]) => void;
   onClose: () => void; onSave: () => void;
 };
 
-export function ProductEditor({ ar, editing, draft, categories, busy, onChange, onClose, onSave }: Props) {
+export function ProductEditor({ ar, editing, draft, categories, busy, error, onChange, onClose, onSave }: Props) {
   const category = categories.find(item => item.id === draft.categoryId);
   const productName = ar ? draft.nameAr || draft.name || "اسم المنتج" : draft.name || "Product name";
   const productDescription = ar ? draft.descriptionAr || draft.description : draft.description;
@@ -41,6 +41,7 @@ export function ProductEditor({ ar, editing, draft, categories, busy, onChange, 
     <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]">
       <section className="min-h-0 overflow-y-auto px-4 py-5 sm:px-7 sm:py-7">
         <div className="mx-auto max-w-3xl">
+          {error && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700">{error}</p>}
           <div className="mb-6"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#9b7843]">{ar ? "بيانات المنتج" : "PRODUCT DETAILS"}</p><h3 className="mt-2 text-2xl font-black tracking-tight">{ar ? "معلومات المنتج ومحتواه" : "Product information"}</h3><p className="mt-2 text-xs leading-6 text-black/45">{ar ? "تظهر التغييرات في المعاينة مباشرة قبل حفظ المنتج." : "Changes are reflected in the preview before you save."}</p></div>
 
           <div className="space-y-6">
