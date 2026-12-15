@@ -103,7 +103,7 @@ export default function HomePage(){
    </div>
   </section>
  );
- return <main id="top" className="overflow-hidden bg-[#fbf9f5] text-[#17130f]">
+ return <main id="top" className="overflow-x-clip bg-[#fbf9f5] text-[#17130f]">
   <div className="bg-[#17130f] px-4 py-2.5 text-center text-[9px] font-medium tracking-[.2em] text-[#d8bd91] sm:text-[10px]">{text("A considered collection of fine fragrances","مجموعة مختارة من العطور الراقية")}</div>
   <StorefrontHeader/>
   {requestErrors.length>0&&<div role="alert" className="mx-auto mt-4 max-w-[1440px] px-5 text-sm text-[#9a4b3b]"><p>{text("Some storefront data could not be loaded:","تعذر تحميل بعض بيانات المتجر:")}</p><ul className="mt-1 list-inside list-disc">{requestErrors.map((error,index)=><li key={index}>{error}</li>)}</ul></div>}
