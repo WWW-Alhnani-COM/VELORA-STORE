@@ -2,7 +2,6 @@
 
 import { adminFetch, getAdminSession } from "../../../lib/admin-session";
 import { useEffect, useState } from "react";
-import { StorefrontHeader } from "../../../components/storefront-header";
 import { useLanguage } from "../../../components/language-provider";
 
 const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
@@ -15,6 +14,7 @@ export default function AdminCouponsPage() {
   const [key, setKey] = useState(""); const [rows, setRows] = useState<Coupon[]>([]);
   const [draft, setDraft] = useState<Draft>(empty); const [editing, setEditing] = useState<string | null>(null);
   const [ready, setReady] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
 
   async function load(k = key) {
     setBusy(true); setError("");
@@ -25,10 +25,12 @@ export default function AdminCouponsPage() {
   useEffect(() => { const saved = getAdminSession(); if (saved) { setKey(saved); load(saved); } }, []);
   function edit(row: Coupon) {
     setEditing(row.id);
+    setCreateOpen(false);
     setDraft({ code: row.code, description: row.description || "", descriptionAr: row.descriptionAr || "", discountType: row.discountType, discountValue: row.discountValue, minimumSubtotal: row.minimumSubtotal, maximumDiscount: row.maximumDiscount ?? null, startsAt: row.startsAt ? row.startsAt.slice(0, 16) : "", endsAt: row.endsAt ? row.endsAt.slice(0, 16) : "", maxRedemptions: row.maxRedemptions ?? null, isActive: row.isActive });
     setError(""); setNotice("");
   }
-  function reset() { setEditing(null); setDraft(empty); }
+  function reset() { setEditing(null); setCreateOpen(false); setDraft(empty); }
+  function startCreate() { setEditing(null); setDraft(empty); setError(""); setNotice(""); setCreateOpen(true); }
   async function save() {
     setBusy(true); setError(""); setNotice("");
     try {
@@ -48,11 +50,12 @@ export default function AdminCouponsPage() {
   }
   const field = (label: string, keyName: keyof Draft, type = "text") => <label className="block text-xs font-bold">{label}<input type={type} value={String(draft[keyName] ?? "")} onChange={e => setDraft(x => ({ ...x, [keyName]: type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value }))} className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm" /></label>;
 
-  return <main className="min-h-screen bg-[#f1ece3]"><StorefrontHeader /><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+  return <main className="min-h-screen bg-[#f1ece3]"><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7843]">VELORA / COUPONS</p><h1 className="mt-3 text-4xl font-black">{ar ? "العروض ورموز الخصم" : "Coupons and discounts"}</h1>
+    {ready && <button onClick={startCreate} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#101010] px-5 text-xs font-bold text-white"><span>+</span>{ar ? "رمز خصم جديد" : "New coupon"}</button>}
     {!ready && !getAdminSession() && <section className="mt-7 max-w-lg rounded-2xl border border-black/10 bg-white p-6"><p className="text-sm text-black/55">{ar ? "أدخل مفتاح الإدارة." : "Enter the admin API key."}</p><input type="password" value={key} onChange={e => setKey(e.target.value)} placeholder="Admin API key" className="mt-4 h-11 w-full rounded-xl border px-3 text-sm" /><button onClick={() => load()} disabled={!key || busy} className="mt-3 h-11 rounded-xl bg-black px-5 text-xs font-bold text-white">{ar ? "دخول" : "Sign in"}</button></section>}
-    {ready && <div className="mt-7 grid gap-6 lg:grid-cols-[400px_1fr]">
-      <section className="h-fit rounded-2xl border border-black/10 bg-white p-6"><h2 className="font-black">{editing ? (ar ? "تعديل الرمز" : "Edit coupon") : (ar ? "إنشاء رمز خصم" : "Create coupon")}</h2><div className="mt-4 grid gap-3">
+    {ready && <div className={editing ? "mt-7 grid gap-6 lg:grid-cols-[400px_1fr]" : "mt-7 grid gap-6"}>
+      {(editing || createOpen) && <div className={editing ? "min-w-0" : "fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4"} onClick={editing ? undefined : reset}><section onClick={e => e.stopPropagation()} className={editing ? "h-fit rounded-2xl border border-black/10 bg-white p-6" : "max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-black/10 bg-white p-6"}><div className="flex items-center justify-between"><h2 className="font-black">{editing ? (ar ? "تعديل الرمز" : "Edit coupon") : (ar ? "إنشاء رمز خصم" : "Create coupon")}</h2>{createOpen && <button type="button" onClick={reset} aria-label={ar ? "إغلاق" : "Close"} className="rounded-lg px-3 py-1 text-2xl leading-none text-black/50 hover:bg-black/5">×</button>}</div><div className="mt-4 grid gap-3">
         {field(ar ? "رمز الخصم" : "Coupon code", "code")}
         {field(ar ? "الوصف بالإنجليزية" : "Description (English)", "description")}
         {field(ar ? "الوصف بالعربية" : "Description (Arabic)", "descriptionAr")}
@@ -64,7 +67,7 @@ export default function AdminCouponsPage() {
         {field(ar ? "نهاية العرض" : "Ends at", "endsAt", "datetime-local")}
         {field(ar ? "الحد الأقصى للاستخدام" : "Maximum redemptions", "maxRedemptions", "number")}
         <label className="flex items-center gap-2 text-xs font-bold"><input type="checkbox" checked={draft.isActive} onChange={e => setDraft(x => ({ ...x, isActive: e.target.checked }))} />{ar ? "رمز نشط" : "Active coupon"}</label>
-      </div><button onClick={save} disabled={busy || !draft.code.trim() || draft.discountValue <= 0} className="mt-5 h-11 w-full rounded-xl bg-black text-xs font-bold text-white">{busy ? "..." : editing ? (ar ? "حفظ التعديلات" : "Save changes") : (ar ? "إنشاء الرمز" : "Create coupon")}</button>{editing && <button onClick={reset} className="mt-2 h-10 w-full rounded-xl border border-black/10 text-xs font-bold">{ar ? "إلغاء" : "Cancel"}</button>}</section>
+      </div><button onClick={save} disabled={busy || !draft.code.trim() || draft.discountValue <= 0} className="mt-5 h-11 w-full rounded-xl bg-black text-xs font-bold text-white">{busy ? "..." : editing ? (ar ? "حفظ التعديلات" : "Save changes") : (ar ? "إنشاء الرمز" : "Create coupon")}</button>{editing && <button onClick={reset} className="mt-2 h-10 w-full rounded-xl border border-black/10 text-xs font-bold">{ar ? "إلغاء" : "Cancel"}</button>}</section></div>}
       <section className="rounded-2xl border border-black/10 bg-white p-6"><div className="flex items-center justify-between"><h2 className="font-black">{ar ? "الرموز الحالية" : "Existing coupons"}</h2><button onClick={() => load()} className="text-xs font-bold underline">{ar ? "تحديث" : "Refresh"}</button></div><div className="mt-4 space-y-3">{rows.map(row => <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-4"><div><b className="text-sm">{row.code}</b><p className="mt-1 text-xs text-black/45">{row.discountType === "Percentage" ? row.discountValue + "%" : row.discountValue.toFixed(2)} · {ar ? "استخدامات" : "Redemptions"}: {row.redemptionCount}{row.maxRedemptions ? "/" + row.maxRedemptions : ""}</p><p className="mt-1 text-[10px] text-black/45">{row.isActive ? (ar ? "نشط" : "Active") : (ar ? "غير نشط" : "Inactive")}</p></div><div className="flex gap-2"><button onClick={() => edit(row)} className="rounded-lg border border-black/10 px-3 py-2 text-xs font-bold">{ar ? "تعديل" : "Edit"}</button><button onClick={() => remove(row)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{ar ? "حذف" : "Delete"}</button></div></article>)}</div>{!rows.length && <p className="py-8 text-center text-sm text-black/45">{ar ? "لا توجد رموز خصم." : "No coupons created yet."}</p>}</section>
     </div>}
     {error && <p role="alert" className="mt-5 text-sm text-red-600">{error}</p>}{notice && <p role="status" className="mt-5 text-sm text-green-700">{notice}</p>}
