@@ -2,7 +2,6 @@
 
 import { adminFetch, getAdminSession } from "../../../lib/admin-session";
 import { useEffect, useState } from "react";
-import { StorefrontHeader } from "../../../components/storefront-header";
 import { useLanguage } from "../../../components/language-provider";
 import { ImageUploader } from "../../../components/admin/image-uploader";
 
@@ -30,7 +29,7 @@ export default function AdminSettingsPage() {
   }
   const field = (label: string, keyName: keyof Settings, type = "text") => <label className="block text-xs font-bold">{label}<input type={type} value={String(settings[keyName] ?? "")} onChange={e => change(keyName, type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) as Settings[keyof Settings] : e.target.value as Settings[keyof Settings])} className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm" /></label>;
 
-  return <main className="min-h-screen bg-[#f1ece3]"><StorefrontHeader /><div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+  return <main className="min-h-screen bg-[#f1ece3]"><div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7843]">VELORA / SETTINGS</p><h1 className="mt-3 text-4xl font-black">{ar ? "إعدادات المتجر" : "Store settings"}</h1>
     {!ready && !getAdminSession() && <section className="mt-7 max-w-lg rounded-2xl border border-black/10 bg-white p-6"><p className="text-sm text-black/55">{ar ? "أدخل مفتاح الإدارة." : "Enter the admin API key."}</p><input type="password" value={key} onChange={e => setKey(e.target.value)} placeholder="Admin API key" className="mt-4 h-11 w-full rounded-xl border px-3 text-sm" /><button onClick={() => load()} disabled={!key || busy} className="mt-3 h-11 rounded-xl bg-black px-5 text-xs font-bold text-white">{ar ? "دخول" : "Sign in"}</button></section>}
     {ready && <section className="mt-7 rounded-2xl border border-black/10 bg-white p-6 sm:p-8"><h2 className="text-lg font-black">{ar ? "هوية المتجر والتواصل" : "Store identity and contact"}</h2><div className="mt-5 grid gap-4 sm:grid-cols-2">
