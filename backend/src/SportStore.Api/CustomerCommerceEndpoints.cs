@@ -308,18 +308,40 @@ public static class CustomerCommerceEndpoints
 
         endpoints.MapPost("/api/v1/checkout", async Task<IResult> (CheckoutRequest request, HttpContext http, SportStoreDbContext db, IConfiguration config, CancellationToken ct) =>
         {
-            var id = Tokens.ReadCustomerId(http, config);
-            if (id is null) return Results.Unauthorized();
             if (request.Items is null || request.Items.Count is < 1 or > 50)
                 return Results.BadRequest(new { message = "The cart must contain between 1 and 50 product lines." });
-            var customer = await db.Customers.SingleOrDefaultAsync(x => x.Id == id, ct);
-            if (customer is null) return Results.Unauthorized();
-            if (request.AddressId is null) return Results.BadRequest(new { message = "Select a shipping address before placing the order." });
-            var address = await db.CustomerAddresses.SingleOrDefaultAsync(x => x.Id == request.AddressId && x.CustomerId == id, ct);
-            if (address is null) return Results.BadRequest(new { message = "The selected shipping address is not valid." });
+            var customerId = Tokens.ReadCustomerId(http, config);
+            Customer? customer = customerId is Guid customerGuid
+                ? await db.Customers.SingleOrDefaultAsync(x => x.Id == customerGuid, ct) : null;
+            var savedAddress = customer is not null && request.AddressId is Guid addressId
+                ? await db.CustomerAddresses.SingleOrDefaultAsync(x => x.Id == addressId && x.CustomerId == customer.Id, ct) : null;
+            if (request.AddressId.HasValue && savedAddress is null && customer is not null &&
+                string.IsNullOrWhiteSpace(request.ShippingAddressLine1))
+                return Results.BadRequest(new { message = "The selected shipping address is not valid." });
+            var customerName = string.IsNullOrWhiteSpace(request.CustomerName) ? customer?.FullName : request.CustomerName.Trim();
+            var customerEmail = string.IsNullOrWhiteSpace(request.CustomerEmail) ? customer?.Email : request.CustomerEmail.Trim();
+            var customerPhone = string.IsNullOrWhiteSpace(request.CustomerPhone) ? customer?.Phone : request.CustomerPhone.Trim();
+            var recipientName = string.IsNullOrWhiteSpace(request.ShippingRecipientName) ? savedAddress?.RecipientName ?? customerName : request.ShippingRecipientName.Trim();
+            var shippingPhone = string.IsNullOrWhiteSpace(request.ShippingPhone) ? savedAddress?.Phone ?? customerPhone : request.ShippingPhone.Trim();
+            var addressLine1 = string.IsNullOrWhiteSpace(request.ShippingAddressLine1) ? savedAddress?.AddressLine1 : request.ShippingAddressLine1.Trim();
+            var addressLine2 = string.IsNullOrWhiteSpace(request.ShippingAddressLine2) ? savedAddress?.AddressLine2 : request.ShippingAddressLine2.Trim();
+            var city = string.IsNullOrWhiteSpace(request.ShippingCity) ? savedAddress?.City : request.ShippingCity.Trim();
+            var region = string.IsNullOrWhiteSpace(request.ShippingRegion) ? savedAddress?.Region : request.ShippingRegion.Trim();
+            var postalCode = string.IsNullOrWhiteSpace(request.ShippingPostalCode) ? savedAddress?.PostalCode : request.ShippingPostalCode.Trim();
+            var country = string.IsNullOrWhiteSpace(request.ShippingCountry) ? savedAddress?.Country : request.ShippingCountry.Trim();
+            if (string.IsNullOrWhiteSpace(customerName) || customerName.Length > 180 ||
+                string.IsNullOrWhiteSpace(customerPhone) || customerPhone.Length > 40 ||
+                (!string.IsNullOrWhiteSpace(customerEmail) && !System.Text.RegularExpressions.Regex.IsMatch(customerEmail, @"^[^\s@]+@[^\s@]+\.[^\s@]+$")) ||
+                string.IsNullOrWhiteSpace(recipientName) || recipientName.Length > 180 ||
+                string.IsNullOrWhiteSpace(shippingPhone) || shippingPhone.Length > 40 ||
+                string.IsNullOrWhiteSpace(addressLine1) || addressLine1.Length > 250 ||
+                string.IsNullOrWhiteSpace(city) || city.Length > 120 ||
+                string.IsNullOrWhiteSpace(country) || country.Length > 100)
+                return Results.BadRequest(new { message = "Enter a valid name, phone number and complete shipping address. Email is optional." });
             var requested = request.Items.GroupBy(x => new { x.ProductId, x.VariantId })
                 .Select(g => new { g.Key.ProductId, g.Key.VariantId, Quantity = g.Sum(x => x.Quantity) }).ToList();
-            if (requested.Any(x => x.Quantity is < 1 or > 99)) return Results.BadRequest(new { message = "Invalid product quantity." });
+            if (requested.Any(x => x.ProductId == Guid.Empty || x.Quantity is < 1 or > 99))
+                return Results.BadRequest(new { message = "Invalid product or quantity." });
             var ids = requested.Select(x => x.ProductId).Distinct().ToList();
             var products = await db.Products.Where(x => ids.Contains(x.Id) && x.IsPublished).ToListAsync(ct);
             if (products.Count != ids.Count) return Results.Conflict(new { message = "One or more products are unavailable." });
@@ -350,14 +372,12 @@ public static class CustomerCommerceEndpoints
                 if (item.VariantId is Guid variantId)
                 {
                     var variant = variants.Single(x => x.Id == variantId && x.ProductId == product.Id);
-                    lines.Add(new OrderItem(product.Id, product.Name + " / " + variant.Name, variant.Sku,
-                        item.Quantity, variant.Price, variant.Id, variant.Name));
+                    lines.Add(new OrderItem(product.Id, product.Name + " / " + variant.Name, variant.Sku, item.Quantity, variant.Price, variant.Id, variant.Name));
                 }
                 else
                 {
                     var now = DateTimeOffset.UtcNow;
-                    var unitPrice = product.IsOfferActive && product.OfferPrice.HasValue &&
-                        product.OfferStartsAt <= now && product.OfferEndsAt > now
+                    var unitPrice = product.IsOfferActive && product.OfferPrice.HasValue && product.OfferStartsAt <= now && product.OfferEndsAt > now
                         ? product.OfferPrice.Value : product.BasePrice;
                     lines.Add(new OrderItem(product.Id, product.Name, product.Sku, item.Quantity, unitPrice));
                 }
@@ -386,9 +406,8 @@ public static class CustomerCommerceEndpoints
                     .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.RedemptionCount, x => x.RedemptionCount + 1), ct);
                 if (redeemed == 0) return Results.Conflict(new { message = "This coupon has reached its redemption limit." });
             }
-            var order = new Order(customer.FullName, customer.Email, customer.Phone, currencies[0], subtotal, shippingAmount, lines,
-                address.RecipientName, address.Phone, address.AddressLine1, address.AddressLine2, address.City, address.Region, address.PostalCode, address.Country,
-                discountAmount, coupon?.Code);
+            var order = new Order(customerName, customerEmail, customerPhone, currencies[0], subtotal, shippingAmount, lines,
+                recipientName, shippingPhone, addressLine1, addressLine2, city, region, postalCode, country, discountAmount, coupon?.Code);
             foreach (var group in requested.GroupBy(x => x.ProductId))
             {
                 var product = products.Single(x => x.Id == group.Key);
@@ -403,13 +422,16 @@ public static class CustomerCommerceEndpoints
                 }
             }
             db.Orders.Add(order);
-            db.StoreNotifications.Add(new StoreNotification(customer.Id,
-                "Order received", "تم استلام طلبك",
-                $"Your order {order.OrderNumber} has been received and is awaiting payment confirmation.",
-                $"تم استلام طلبك رقم {order.OrderNumber} وهو بانتظار تأكيد الدفع.", "Order"));
+            if (customer is not null)
+                db.StoreNotifications.Add(new StoreNotification(customer.Id, "Order received", "تم استلام طلبك",
+                    $"Your order {order.OrderNumber} has been received and is awaiting payment confirmation.",
+                    $"تم استلام طلبك رقم {order.OrderNumber} وهو بانتظار تأكيد الدفع.", "Order"));
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
-            return Results.Created($"/api/v1/account/orders", new { order.Id, order.OrderNumber, order.Status, order.PaymentStatus, order.Currency, order.Subtotal, order.ShippingAmount, order.DiscountAmount, order.CouponCode, order.Total, order.CreatedAt, order.ShippingRecipientName, order.ShippingPhone, order.ShippingAddressLine1, order.ShippingAddressLine2, order.ShippingCity, order.ShippingRegion, order.ShippingPostalCode, order.ShippingCountry });
+            return Results.Created("/api/v1/checkout", new { order.Id, order.OrderNumber, order.Status, order.PaymentStatus,
+                order.Currency, order.Subtotal, order.ShippingAmount, order.DiscountAmount, order.CouponCode, order.Total,
+                order.CreatedAt, order.ShippingRecipientName, order.ShippingPhone, order.ShippingAddressLine1,
+                order.ShippingAddressLine2, order.ShippingCity, order.ShippingRegion, order.ShippingPostalCode, order.ShippingCountry });
         });
 
         account.MapGet("/notifications", async Task<IResult> (HttpContext http, SportStoreDbContext db, IConfiguration config, CancellationToken ct) =>
@@ -446,7 +468,7 @@ public static class CustomerCommerceEndpoints
     public sealed record CartSyncLine(Guid ProductId, int Quantity, Guid? VariantId = null);
     public sealed record CartSyncRequest(List<CartSyncLine> Items);
     public sealed record CheckoutLine(Guid ProductId, int Quantity, Guid? VariantId = null);
-    public sealed record CheckoutRequest(List<CheckoutLine> Items, Guid? AddressId, string? CouponCode = null);
+    public sealed record CheckoutRequest(List<CheckoutLine> Items, Guid? AddressId = null, string? CouponCode = null, string? CustomerName = null, string? CustomerEmail = null, string? CustomerPhone = null, string? ShippingRecipientName = null, string? ShippingPhone = null, string? ShippingAddressLine1 = null, string? ShippingAddressLine2 = null, string? ShippingCity = null, string? ShippingRegion = null, string? ShippingPostalCode = null, string? ShippingCountry = null);
     public sealed record AddressRequest(string RecipientName, string Phone, string AddressLine1, string? AddressLine2,
         string City, string? Region, string? PostalCode, string Country, bool IsDefault);
     private static string? ValidateAddress(AddressRequest request)

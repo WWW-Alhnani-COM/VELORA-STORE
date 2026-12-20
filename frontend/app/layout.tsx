@@ -34,5 +34,5 @@ export const metadata:Metadata={
  }
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<div className="hidden lg:block"><StorefrontFooter/></div><MobileBottomNavigation/></LanguageProvider></body></html>;
+ return <html lang="ar" dir="rtl" suppressHydrationWarning><body><LanguageProvider>{children}<StorefrontFooter/><MobileBottomNavigation/></LanguageProvider></body></html>;
 }
